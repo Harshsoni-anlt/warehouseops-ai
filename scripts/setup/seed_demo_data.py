@@ -3,8 +3,10 @@
 """
 Populate the local SQLite database with realistic demo data so every page in the
 UI has content: inventory movements (180 days, for forecasting), tasks, safety
-incidents, equipment telemetry / assignments / maintenance, and a model registry
-(training history + predictions).
+incidents, equipment telemetry / assignments / maintenance, and one training run
+per forecasting model. That run is real: the models are fitted on the seeded
+movements and scored on the held-out last 20% of each SKU's history, by the same
+code as the Train button. No predictions are seeded.
 
 Idempotent: clears the demo tables and reseeds. Run after init_local_db.py, or
 standalone (it applies the schema first).
@@ -17,12 +19,17 @@ import json
 import math
 import random
 import sqlite3
+import sys
+from collections import defaultdict
 from datetime import datetime, timedelta
 from pathlib import Path
 
 random.seed(42)
 
 REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO))
+from src.api.services.forecast_eval import OUTBOUND_DAILY_SQL, evaluate_models  # noqa: E402
+
 DB = os.getenv("WAREHOUSE_DB_PATH", str(REPO / "data" / "warehouse.db"))
 SCHEMA = REPO / "data" / "sqlite" / "schema.sql"
 
@@ -149,30 +156,16 @@ def main():
         maint,
     )
 
-    # ---- model registry: training history + predictions ----
-    models = ["Random Forest", "XGBoost", "Gradient Boosting", "Prophet",
-              "Linear Regression", "Ridge Regression"]
-    mth = []
-    for m in models:
-        for d in (25, 18, 11, 4):
-            acc = round(random.uniform(0.82, 0.96), 3)
-            mth.append((m, None, _dt(days_ago=d), acc,
-                        round(random.uniform(6, 18), 2), round(random.uniform(40, 120), 2),
-                        random.randint(2000, 8000), "{}"))
+    # ---- model registry: one real training run on the movements above ----
+    series = defaultdict(list)
+    for sku, _d, qty in cur.execute(OUTBOUND_DAILY_SQL).fetchall():
+        series[sku].append(float(qty))
+    results = evaluate_models(series)
+    trained_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")  # same clock as the Train button
     cur.executemany(
-        "INSERT INTO model_training_history (model_name, sku, training_date, accuracy_score, mape_score, rmse_score, training_samples, metadata) VALUES (?,?,?,?,?,?,?,?)",
-        mth,
-    )
-    preds = []
-    for m in models:
-        for sku in random.sample(skus, 6):
-            pv = random.uniform(50, 800)
-            av = pv * random.uniform(0.88, 1.12)
-            preds.append((m, sku, _dt(days_ago=random.randint(0, 6)),
-                          random.choice([7, 14, 30]), round(pv, 2), round(av, 2), "{}"))
-    cur.executemany(
-        "INSERT INTO model_predictions (model_name, sku, prediction_date, forecast_horizon_days, predicted_value, actual_value, metadata) VALUES (?,?,?,?,?,?,?)",
-        preds,
+        "INSERT INTO model_training_history (model_name, training_date, accuracy_score, mape_score, training_samples, metadata) VALUES (?,?,?,?,?,?)",
+        [(name, trained_at, round(acc, 3), round(mp, 2), n, "{}")
+         for name, (acc, mp, _n_series, n) in results.items()],
     )
 
     # ---- audit_log ----
@@ -196,6 +189,9 @@ def main():
     print("Demo data seeded:")
     for t, c in counts.items():
         print(f"  {t:24} {c}")
+    print("Hold-out MAPE on the last 20% of each SKU's history:")
+    for name, (_acc, mp, _n_series, _n) in results.items():
+        print(f"  {name:24} {mp:.2f}%")
 
 
 if __name__ == "__main__":

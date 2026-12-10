@@ -43,32 +43,8 @@ training_status = {
     "logs": []
 }
 
-# Training history storage (in production, this would be a database)
-# Initialize with sample data - durations calculated from start/end times
-training_history = [
-    {
-        "id": "training_20241024_180909",
-        "type": "advanced",
-        "start_time": "2025-10-24T18:09:09.257000",
-        "end_time": "2025-10-24T18:11:19.015710",
-        "status": "completed",
-        "duration_minutes": 2,
-        "duration_seconds": 129,  # 2 minutes 9 seconds (exact: 129.75871)
-        "models_trained": 6,
-        "accuracy_improvement": 0.05
-    },
-    {
-        "id": "training_20241024_143022",
-        "type": "advanced",
-        "start_time": "2024-10-24T14:30:22",
-        "end_time": "2024-10-24T14:45:18",
-        "status": "completed",
-        "duration_minutes": 15,
-        "duration_seconds": 896,  # 14 minutes 56 seconds (exact: 896)
-        "models_trained": 6,
-        "accuracy_improvement": 0.05
-    }
-]
+# Training sessions run since the server started (in memory only).
+training_history = []
 
 class TrainingRequest(BaseModel):
     training_type: str = "advanced"  # basic, advanced
@@ -154,9 +130,9 @@ async def run_training_script(script_path: str = None, training_type: str = "adv
     """Run a lightweight, real training job over the local demand history and
     record per-model metrics to model_training_history. No external scripts."""
     global training_status, training_history
-    import numpy as np
     from collections import defaultdict
     from src.api.services.database import get_database_connection
+    from src.api.services.forecast_eval import OUTBOUND_DAILY_SQL, evaluate_models
     try:
         training_status.update({
             "is_running": True, "progress": 5, "current_step": "Loading demand history...",
@@ -164,56 +140,19 @@ async def run_training_script(script_path: str = None, training_type: str = "adv
             "status": "running", "error": None, "logs": ["Training started"],
         })
         conn = await get_database_connection()
-        rows = await conn.fetch(
-            "SELECT sku, DATE(timestamp) AS d, SUM(quantity) AS qty "
-            "FROM inventory_movements WHERE movement_type = 'outbound' "
-            "GROUP BY sku, DATE(timestamp) ORDER BY sku, d"
-        )
+        rows = await conn.fetch(OUTBOUND_DAILY_SQL)
         series = defaultdict(list)
         for r in rows:
             series[r["sku"]].append(float(r["qty"]))
         training_status["logs"].append(f"Loaded {len(rows)} demand points across {len(series)} SKUs")
         training_status["progress"] = 25
 
-        def _mape(actual, pred):
-            actual = np.array(actual, dtype=float); pred = np.array(pred, dtype=float)
-            mask = actual != 0
-            return float(np.mean(np.abs((actual[mask] - pred[mask]) / actual[mask])) * 100) if mask.any() else 0.0
-
-        def _train():
-            from sklearn.linear_model import LinearRegression, Ridge
-            from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
-            models = {
-                "Linear Regression": LinearRegression(),
-                "Ridge Regression": Ridge(alpha=1.0),
-                "Random Forest": RandomForestRegressor(n_estimators=40, random_state=0),
-                "Gradient Boosting": GradientBoostingRegressor(random_state=0),
-            }
-            out = {}
-            for name, model in models.items():
-                mapes, accs = [], []
-                for ys in series.values():
-                    if len(ys) < 20:
-                        continue
-                    X = np.arange(len(ys)).reshape(-1, 1); y = np.array(ys, dtype=float)
-                    split = int(len(ys) * 0.8)
-                    model.fit(X[:split], y[:split])
-                    pred = model.predict(X[split:])
-                    mp = _mape(y[split:], pred)
-                    mapes.append(mp); accs.append(max(0.0, 1 - mp / 100))
-                out[name] = (
-                    float(np.mean(accs)) if accs else 0.75,
-                    float(np.mean(mapes)) if mapes else 15.0,
-                    len(series),
-                )
-            return out
-
         training_status.update({"current_step": "Training models on demand history...", "progress": 50})
-        results = await asyncio.to_thread(_train)
+        results = await asyncio.to_thread(evaluate_models, series)
 
         training_status.update({"current_step": "Recording model metrics...", "progress": 85})
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        for name, (acc, mp, n) in results.items():
+        for name, (acc, mp, _n_series, n) in results.items():
             await conn.execute(
                 "INSERT INTO model_training_history (model_name, training_date, accuracy_score, "
                 "mape_score, training_samples, metadata) VALUES ($1,$2,$3,$4,$5,$6)",
@@ -228,8 +167,11 @@ async def run_training_script(script_path: str = None, training_type: str = "adv
         training_status["logs"].append(f"Training complete — {len(results)} models trained")
         training_history.insert(0, {
             "id": f"training_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
-            "training_type": training_type, "status": "completed",
-            "models_trained": len(results), "timestamp": now,
+            "type": training_type, "status": "completed",
+            "models_trained": len(results),
+            "start_time": training_status["start_time"], "end_time": training_status["end_time"],
+            "duration_seconds": int((datetime.fromisoformat(training_status["end_time"])
+                                     - datetime.fromisoformat(training_status["start_time"])).total_seconds()),
         })
         return {"success": True, "models_trained": len(results)}
     except Exception as e:
@@ -250,13 +192,13 @@ async def start_training(request: TrainingRequest, background_tasks: BackgroundT
     if training_status["is_running"]:
         raise HTTPException(status_code=400, detail="Training is already in progress")
 
-    estimated_duration = "about a minute"
+    estimated_duration = "a few seconds"
     # Kick off the real (lightweight) training job in the background.
     background_tasks.add_task(run_training_script, None, request.training_type)
 
     return TrainingResponse(
         success=True,
-        message=f"{request.training_type.title()} training started",
+        message="Training started",
         training_id=f"training_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
         estimated_duration=estimated_duration,
     )

@@ -196,7 +196,7 @@ const Documentation: React.FC = () => {
     },
     {
       name: "Demand Forecasting",
-      description: "AI-powered forecasting with 6 ML models and optional GPU acceleration",
+      description: "Demand forecasting with 4 scikit-learn models, scored on held-out history",
       status: "✅ Production Ready",
       icon: <SpeedIcon />
     },
@@ -352,7 +352,6 @@ const Documentation: React.FC = () => {
           <Chip label="5 Agents" color="info" />
           <Chip label="Hybrid RAG" color="warning" />
           <Chip label="NeMo Guardrails" color="error" />
-          <Chip label="GPU Accelerated" color="success" />
         </Box>
       </Box>
 
@@ -842,17 +841,14 @@ const Documentation: React.FC = () => {
               📈 AI-Powered Demand Forecasting
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
-              The WarehouseOps AI features a <strong>complete AI-powered demand forecasting system</strong> 
-              with multi-model ensemble, advanced analytics, and real-time predictions. This system provides accurate 
-              demand forecasts to optimize inventory management and reduce stockouts.
+              The forecasting page trains four scikit-learn models, compares them on hold-out MAPE, and gives
+              a real-time demand estimate and reorder recommendations.
             </Typography>
             <Alert severity="success" sx={{ mb: 3 }}>
-              <AlertTitle>✅ Production Ready</AlertTitle>
+              <AlertTitle>What it does</AlertTitle>
               <Typography variant="body2">
-                • 100% Dynamic Database Integration - No hardcoded values<br/>
-                • Multi-Model Ensemble with 6 ML algorithms<br/>
+                • 4 scikit-learn models, compared on hold-out MAPE<br/>
                 • Real-Time Model Performance Tracking<br/>
-                • GPU Acceleration with optional GPU acceleration<br/>
                 • Automated Reorder Recommendations<br/>
                 • Business Intelligence Dashboard
               </Typography>
@@ -862,15 +858,17 @@ const Documentation: React.FC = () => {
           <Typography variant="h6" gutterBottom>
             🤖 Machine Learning Models
           </Typography>
+          <Typography variant="body2" sx={{ mb: 2 }}>
+            Start Training on the Forecasting page fits these four scikit-learn models to the daily outbound
+            demand of each SKU and scores them on the last 20% of that history. The accuracy and MAPE shown
+            there come from that hold-out run.
+          </Typography>
           <Grid container spacing={2} sx={{ mb: 3 }}>
             <Grid item xs={12} md={6}>
               <Card variant="outlined">
                 <CardContent>
                   <Typography variant="h6" gutterBottom color="primary">
                     Random Forest
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 1 }}>
-                    <strong>Accuracy:</strong> 85% | <strong>MAPE:</strong> 12.5% | <strong>Status:</strong> HEALTHY
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
                     Ensemble method using multiple decision trees for robust predictions with excellent handling of non-linear relationships.
@@ -882,25 +880,7 @@ const Documentation: React.FC = () => {
               <Card variant="outlined">
                 <CardContent>
                   <Typography variant="h6" gutterBottom color="primary">
-                    XGBoost (GPU-Accelerated)
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 1 }}>
-                    <strong>Accuracy:</strong> 82% | <strong>MAPE:</strong> 15.8% | <strong>Status:</strong> HEALTHY
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Advanced gradient boosting with GPU acceleration using optional GPU acceleration for high-performance forecasting.
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <Card variant="outlined">
-                <CardContent>
-                  <Typography variant="h6" gutterBottom color="primary">
                     Gradient Boosting
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 1 }}>
-                    <strong>Accuracy:</strong> 78% | <strong>MAPE:</strong> 14.2% | <strong>Status:</strong> WARNING
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
                     Sequential ensemble method that builds models incrementally to minimize prediction errors.
@@ -914,9 +894,6 @@ const Documentation: React.FC = () => {
                   <Typography variant="h6" gutterBottom color="primary">
                     Linear Regression
                   </Typography>
-                  <Typography variant="body2" sx={{ mb: 1 }}>
-                    <strong>Accuracy:</strong> 72% | <strong>MAPE:</strong> 18.7% | <strong>Status:</strong> NEEDS_RETRAINING
-                  </Typography>
                   <Typography variant="body2" color="text.secondary">
                     Traditional linear model for baseline predictions and trend analysis in demand patterns.
                   </Typography>
@@ -929,26 +906,8 @@ const Documentation: React.FC = () => {
                   <Typography variant="h6" gutterBottom color="primary">
                     Ridge Regression
                   </Typography>
-                  <Typography variant="body2" sx={{ mb: 1 }}>
-                    <strong>Accuracy:</strong> 75% | <strong>MAPE:</strong> 16.3% | <strong>Status:</strong> WARNING
-                  </Typography>
                   <Typography variant="body2" color="text.secondary">
                     Regularized linear regression with L2 penalty to prevent overfitting and improve generalization.
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <Card variant="outlined">
-                <CardContent>
-                  <Typography variant="h6" gutterBottom color="primary">
-                    Support Vector Regression
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 1 }}>
-                    <strong>Accuracy:</strong> 70% | <strong>MAPE:</strong> 20.1% | <strong>Status:</strong> NEEDS_RETRAINING
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Kernel-based regression method effective for non-linear patterns and high-dimensional data.
                   </Typography>
                 </CardContent>
               </Card>
@@ -962,13 +921,11 @@ const Documentation: React.FC = () => {
             <Grid item xs={12} md={4}>
               <Card variant="outlined">
                 <CardContent>
-                  <Typography variant="subtitle1" gutterBottom>Feature Engineering</Typography>
+                  <Typography variant="subtitle1" gutterBottom>Inputs</Typography>
                   <Typography variant="body2">
-                    • Lag features (1-30 days)<br/>
-                    • Rolling statistics (7, 14, 30 days)<br/>
-                    • Seasonal patterns<br/>
-                    • Promotional impacts<br/>
-                    • Day-of-week effects
+                    • One feature: the day index<br/>
+                    • Target: daily outbound quantity per SKU<br/>
+                    • No lag, rolling, weekday, seasonal or promotional features
                   </Typography>
                 </CardContent>
               </Card>
@@ -978,11 +935,11 @@ const Documentation: React.FC = () => {
                 <CardContent>
                   <Typography variant="subtitle1" gutterBottom>Model Training</Typography>
                   <Typography variant="body2">
-                    • Phase 1 & 2: Basic models<br/>
-                    • Phase 3: Advanced ensemble<br/>
-                    • Hyperparameter optimization<br/>
-                    • Time Series Cross-Validation<br/>
-                    • GPU acceleration ready
+                    • One model per SKU, fitted on the first 80% of its history<br/>
+                    • Scored on the last 20% (hold-out MAPE)<br/>
+                    • scikit-learn defaults, except 40 trees for Random Forest<br/>
+                    • No hyperparameter tuning; the four are compared, not combined<br/>
+                    • CPU only
                   </Typography>
                 </CardContent>
               </Card>
@@ -992,9 +949,9 @@ const Documentation: React.FC = () => {
                 <CardContent>
                   <Typography variant="subtitle1" gutterBottom>Performance Tracking</Typography>
                   <Typography variant="body2">
-                    • Real-time accuracy monitoring<br/>
+                    • Accuracy and MAPE from the latest training run<br/>
                     • MAPE calculation<br/>
-                    • Drift detection<br/>
+                    • Drift: n/a until predictions are matched with actual demand (nothing records actuals yet)<br/>
                     • Prediction counts<br/>
                     • Status indicators
                   </Typography>
@@ -1048,7 +1005,7 @@ const Documentation: React.FC = () => {
                             </Typography>
                           </Box>
                         }
-                        secondary="Model health and performance metrics for all 6 models"
+                        secondary="Model health and performance metrics for the trained models"
                       />
                     </ListItem>
                   </List>
@@ -1116,7 +1073,7 @@ const Documentation: React.FC = () => {
                   <Typography variant="body2">
                     • AI-suggested reorder quantities<br/>
                     • Urgency levels (CRITICAL, HIGH, MEDIUM, LOW)<br/>
-                    • Confidence scores for each recommendation<br/>
+                    • Urgency score from days of stock left<br/>
                     • Estimated arrival dates<br/>
                     • Cost optimization suggestions
                   </Typography>
@@ -1138,17 +1095,6 @@ const Documentation: React.FC = () => {
               </Card>
             </Grid>
           </Grid>
-
-          <Typography variant="h6" gutterBottom>
-            🚀 GPU Acceleration
-          </Typography>
-          <Alert severity="info" sx={{ mb: 2 }}>
-            <AlertTitle>optional GPU acceleration Integration</AlertTitle>
-            <Typography variant="body2">
-              The forecasting system supports GPU acceleration using optional GPU acceleration for enterprise-scale performance. 
-              When GPU resources are available, models automatically utilize CUDA acceleration for faster training and inference.
-            </Typography>
-          </Alert>
 
           <Box sx={{ mt: 3 }}>
             <Typography variant="h6" gutterBottom>
@@ -1300,7 +1246,7 @@ const Documentation: React.FC = () => {
                 • <strong>34+ production-ready action tools</strong> across all agents<br/>
                 • LLM inference integration (Llama 3.3 Nemotron Super 49B + MiniLM + Vision models)<br/>
                 • <strong>Document Processing:</strong> 6-stage the guardrails layer pipeline with vision models<br/>
-                • <strong>Demand Forecasting:</strong> 6 ML models with optional GPU acceleration<br/>
+                • <strong>Demand Forecasting:</strong> 4 scikit-learn models on CPU<br/>
                 • <strong>NeMo Guardrails:</strong> Content safety and compliance protection<br/>
                 • Advanced reasoning engine with 5 reasoning types<br/>
                 • Hybrid RAG system with SQLite + ChromaDB<br/>
@@ -1492,7 +1438,7 @@ const Documentation: React.FC = () => {
                     <ListItem>
                       <ListItemText 
                         primary="Forecasting Agent" 
-                        secondary="6 tools for demand forecasting, reorder recommendations, model training, and analytics"
+                        secondary="6 tools for demand forecasting, reorder recommendations, model performance and analytics"
                       />
                     </ListItem>
                     <ListItem>

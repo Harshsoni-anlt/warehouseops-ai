@@ -7,6 +7,8 @@
 
 ![WarehouseOps AI walkthrough](docs/demo.gif)
 
+*Recorded before the forecasting metrics came from real training runs. The forecasting page in it shows an XGBoost banner and an 87.5% average accuracy that the app no longer displays.*
+
 > Built on an Apache-2.0 multi-agent warehouse reference architecture published
 > by NVIDIA — the kind of reference implementation that exists to be built on.
 > The infrastructure layer is entirely replaced and a large amount is new or
@@ -104,7 +106,7 @@ Everything below is my work:
 - An Import Data screen so you can load your own CSVs
 - Routing transparency in the chat — which agent answered, and which terms
   triggered it
-- 48 tests where there were none for this layer
+- 51 tests where there were none for this layer
 
 ## Why this exists
 
@@ -230,17 +232,18 @@ pytest
 ```
 
 Covers the SQLite retrieval layer (including the PostgreSQL-idiom translation
-shim), the ChromaDB vector retriever, agent routing, and the inventory agent
-against a real database file.
+shim), the ChromaDB vector retriever, agent routing, the inventory agent
+against a real database file, and the demo's forecasting metrics.
 
 These counts can be checked:
 
 | Claim | Command | Reports |
 |---|---|---|
-| 48 tests in all | `pytest --collect-only -q` | a count per test file: 29 + 8 + 1 + 1 + 1 + 6 + 2 |
+| 51 tests in all | `pytest --collect-only -q` | a count per test file: 3 + 29 + 8 + 1 + 1 + 1 + 6 + 2 |
 | 29 routing regression tests | `pytest --collect-only -q tests/test_intent_routing.py` | `tests/test_intent_routing.py: 29` |
 | 19 tools over MCP | `pytest tests/test_mcp_tool_count.py -s` | the 19 names, by adapter |
 | A PDF with no text is flagged for review and left unread | `pytest tests/test_scanned_pdf.py` | one test: the function the upload route schedules, run on a PDF with no text, with no key |
+| The demo's MAPE is the Train button's hold-out MAPE | `pytest tests/test_demo_mape.py` | three tests: seeded scores match a Train run on the same rows, nothing is shown before training, the forecast repeats |
 
 The tool count reads the adapter source; it does not start the app.
 
@@ -273,7 +276,8 @@ Stated plainly, because a demo that hides these isn't worth much:
 
 - **Scanned/image-only PDFs won't extract.** There's no OCR in this build. The app flags the file for review and scores it 1.0 instead of reporting a success.
 - **SQLite is single-writer.** Fine for a laptop, wrong for concurrent production load.
-- **The forecast is a trend/seasonality baseline**, not a supply-chain-grade model. MAPE is reported honestly; it isn't tuned to look good.
+- **The forecast is a heuristic.** It is the average of the last 30 days that had outbound demand, times 1.2 if the latest day is in June to August or 0.8 if it is a weekend, flat across the horizon. The interval is ±1.96 standard deviations of those 30 days.
+- **The MAPE shown is for the four scikit-learn models, not that forecast.** It is hold-out MAPE on the last 20% of each SKU's history, computed by the code the Train button runs. On a fresh install that history is synthetic data from a fixed random seed: seeding again on the same day gives the same numbers; another day can give different ones.
 - **Guardrails are configured but lightly tested.**
 - **The first chat after startup is slow** — the local embedding model loads on first use.
 

@@ -254,21 +254,6 @@ const ForecastingPage: React.FC = () => {
         </IconButton>
       </Box>
 
-      {/* XGBoost Integration Summary */}
-      <Alert severity="success" sx={{ mb: 3 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-          <Typography variant="h6" sx={{ fontWeight: 'bold', mr: 1 }}>
-            🚀 XGBoost Integration Complete!
-          </Typography>
-          <Chip label="NEW" color="primary" size="small" />
-        </Box>
-        <Typography variant="body2">
-          Our demand forecasting system now includes <strong>XGBoost</strong> as part of our advanced ensemble model. 
-          XGBoost provides enhanced accuracy with hyperparameter optimization and is now actively generating predictions 
-          alongside Random Forest, Gradient Boosting, and other models.
-        </Typography>
-      </Alert>
-
       {/* Summary Cards */}
       <Grid container spacing={3} sx={{ mb: 3 }}>
         <Grid item xs={12} sm={6} md={3}>
@@ -313,7 +298,7 @@ const ForecastingPage: React.FC = () => {
                 </Typography>
               </Box>
               <Typography variant="h4" component="div" sx={{ mt: 1 }}>
-                {(dashboardData as any)?.model_performance ? 
+                {(dashboardData as any)?.model_performance?.length ? 
                   `${((dashboardData as any).model_performance.reduce((acc: number, m: any) => acc + m.accuracy_score, 0) / (dashboardData as any).model_performance.length * 100).toFixed(1)}%` 
                   : 'N/A'
                 }
@@ -410,7 +395,7 @@ const ForecastingPage: React.FC = () => {
                   <TableCell>Recommended Order</TableCell>
                   <TableCell>Urgency</TableCell>
                   <TableCell>Reason</TableCell>
-                  <TableCell>Confidence</TableCell>
+                  <TableCell>Urgency score</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -508,7 +493,7 @@ const ForecastingPage: React.FC = () => {
                         Drift Score
                       </Typography>
                       <Typography variant="body2" fontWeight="bold">
-                        {model.drift_score.toFixed(2)}
+                        {model.drift_score != null ? model.drift_score.toFixed(2) : 'n/a'}
                       </Typography>
                     </Grid>
                   </Grid>
@@ -582,7 +567,7 @@ const ForecastingPage: React.FC = () => {
                       </Box>
                     </TableCell>
                     <TableCell>{model.mape.toFixed(1)}%</TableCell>
-                    <TableCell>{model.drift_score.toFixed(2)}</TableCell>
+                    <TableCell>{model.drift_score != null ? model.drift_score.toFixed(2) : 'n/a'}</TableCell>
                     <TableCell>
                       <Typography variant="body2">
                         {model.prediction_count.toLocaleString()}
@@ -682,7 +667,9 @@ const ForecastingPage: React.FC = () => {
                     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                       <Box>
                         <Typography variant="h4" fontWeight="bold">
-                          {(dashboardData as any).business_intelligence.model_analytics?.avg_accuracy || 0}%
+                          {(dashboardData as any).business_intelligence.model_analytics?.avg_accuracy != null
+                            ? `${(dashboardData as any).business_intelligence.model_analytics.avg_accuracy}%`
+                            : 'N/A'}
                         </Typography>
                         <Typography variant="body2" sx={{ opacity: 0.9 }}>
                           Avg Accuracy
@@ -1040,8 +1027,7 @@ const ForecastingPage: React.FC = () => {
                     label="Training Type"
                     onChange={(e) => setTrainingType(e.target.value as 'basic' | 'advanced')}
                   >
-                    <MenuItem value="basic">Basic (Phase 1 & 2)</MenuItem>
-                    <MenuItem value="advanced">Advanced (Phase 3)</MenuItem>
+                    <MenuItem value="advanced">Four scikit-learn models</MenuItem>
                   </Select>
                 </FormControl>
                 <Box sx={{ display: 'flex', gap: 2 }}>
@@ -1199,7 +1185,7 @@ const ForecastingPage: React.FC = () => {
                         <TableCell>{session.id}</TableCell>
                         <TableCell>
                           <Chip 
-                            label={session.type} 
+                            label={session.type === 'advanced' ? 'Four scikit-learn models' : session.type} 
                             size="small" 
                             color={session.type === 'advanced' ? 'primary' : 'default'}
                           />
@@ -1249,7 +1235,7 @@ const ForecastingPage: React.FC = () => {
         <DialogTitle>Schedule Training</DialogTitle>
         <DialogContent>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Schedule {trainingType} training for a specific time. The training will run automatically at the scheduled time.
+            Scheduling is not implemented yet: the request is accepted but no training runs. Use Start Training.
           </Typography>
           <TextField
             fullWidth
@@ -1267,8 +1253,7 @@ const ForecastingPage: React.FC = () => {
               label="Training Type"
               onChange={(e) => setTrainingType(e.target.value as 'basic' | 'advanced')}
             >
-              <MenuItem value="basic">Basic (Phase 1 & 2) - 5-10 minutes</MenuItem>
-              <MenuItem value="advanced">Advanced (Phase 3) - 10-20 minutes</MenuItem>
+              <MenuItem value="advanced">Four scikit-learn models</MenuItem>
             </Select>
           </FormControl>
         </DialogContent>
