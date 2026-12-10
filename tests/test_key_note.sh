@@ -41,7 +41,7 @@ check "shell ollama beats .env groq"    quiet ollama "LLM_PROVIDER=groq"
 check "shell groq beats .env ollama"    note  groq   "LLM_PROVIDER=ollama"
 
 # run.sh must use this script, not its own copy of the check.
-if grep -q 'scripts/setup/key_note.sh' run.sh && ! grep -q 'GROQ_API_KEY=gsk_' run.sh; then
+if grep -qE '^[[:space:]]*bash scripts/setup/key_note.sh' run.sh && ! grep -q 'GROQ_API_KEY=gsk_' run.sh; then
   echo "ok   run.sh calls scripts/setup/key_note.sh"
 else
   echo "FAIL run.sh does not call scripts/setup/key_note.sh, or still has its own key check"; fails=$((fails + 1))

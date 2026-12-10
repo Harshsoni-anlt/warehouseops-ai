@@ -81,8 +81,9 @@ PY
   echo "    Created .env with a random JWT secret."
 fi
 
-# A note when no Groq key is set, skipped when LLM_PROVIDER is ollama.
-bash scripts/setup/key_note.sh .env
+# A note when no Groq key is set, skipped when LLM_PROVIDER is ollama. It is
+# only a note, so it never stops the launcher.
+bash scripts/setup/key_note.sh .env || true
 
 # 4. Database — created and seeded on first run.
 if [ ! -f "data/warehouse.db" ]; then

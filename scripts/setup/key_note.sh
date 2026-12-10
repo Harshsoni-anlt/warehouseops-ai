@@ -2,10 +2,10 @@
 # Print run.sh's "no Groq key" note, unless the chat backend is a local Ollama
 # server, which needs no key.
 #   scripts/setup/key_note.sh [path/to/.env]
-# The provider is read the way the API reads it (nim_client._provider_defaults
-# after load_dotenv): a variable already in the shell wins over .env, the last
-# LLM_PROVIDER line in .env wins, a trailing "# comment" is dropped, and quotes,
-# spaces and case are ignored.
+# The provider is read as the API reads it (nim_client._provider_defaults after
+# load_dotenv): a non-empty variable already in the shell wins over .env, and
+# otherwise the last LLM_PROVIDER line in .env wins. A trailing "# comment" is
+# dropped, then quotes, spaces and case are ignored.
 set -euo pipefail
 env_file="${1:-.env}"
 
