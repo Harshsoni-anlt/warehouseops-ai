@@ -605,9 +605,6 @@ const Documentation: React.FC = () => {
                     <ListItem sx={{ py: 0 }}>
                       <ListItemText primary="Specialized for invoice/receipt/BOL processing" />
                     </ListItem>
-                    <ListItem sx={{ py: 0 }}>
-                      <ListItemText primary="Fast inference (~100-200ms)" />
-                    </ListItem>
                   </List>
                 </CardContent>
               </Card>
@@ -1513,7 +1510,7 @@ const Documentation: React.FC = () => {
                 <Card variant="outlined" sx={{ bgcolor: 'success.light', color: 'success.contrastText' }}>
                   <CardContent>
                     <Typography variant="subtitle1" gutterBottom>Data Leakage Fix</Typography>
-                    <Typography variant="body2">Eliminated structured data leakage at source, reducing response cleaning by 95%</Typography>
+                    <Typography variant="body2">Eliminated structured data leakage at source</Typography>
                   </CardContent>
                 </Card>
               </Grid>
@@ -1521,7 +1518,7 @@ const Documentation: React.FC = () => {
                 <Card variant="outlined" sx={{ bgcolor: 'success.light', color: 'success.contrastText' }}>
                   <CardContent>
                     <Typography variant="subtitle1" gutterBottom>Query Result Caching</Typography>
-                    <Typography variant="body2">In-memory cache with TTL for 50-90% latency reduction on repeated queries</Typography>
+                    <Typography variant="body2">In-memory cache with TTL, so a repeated query is answered from the cache</Typography>
                   </CardContent>
                 </Card>
               </Grid>
@@ -1537,7 +1534,7 @@ const Documentation: React.FC = () => {
                 <Card variant="outlined" sx={{ bgcolor: 'info.light', color: 'info.contrastText' }}>
                   <CardContent>
                     <Typography variant="subtitle1" gutterBottom>Parallel Tool Execution</Typography>
-                    <Typography variant="body2">50-80% reduction in tool execution time via concurrent processing</Typography>
+                    <Typography variant="body2">Independent tool calls run concurrently instead of one after another</Typography>
                   </CardContent>
                 </Card>
               </Grid>
@@ -1569,7 +1566,7 @@ const Documentation: React.FC = () => {
                 <Card variant="outlined" sx={{ bgcolor: 'warning.light', color: 'warning.contrastText' }}>
                   <CardContent>
                     <Typography variant="subtitle1" gutterBottom>Response Cleaning Optimization</Typography>
-                    <Typography variant="body2">95% reduction in cleaning complexity with source-level fixes</Typography>
+                    <Typography variant="body2">Less response cleaning needed, since leakage is fixed at the source</Typography>
                   </CardContent>
                 </Card>
               </Grid>

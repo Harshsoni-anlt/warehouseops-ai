@@ -9,7 +9,8 @@ fallback answer and the context it gives the model say "n/a" with the reason.
 It also checks that GET /api/v1/metrics publishes no pick accuracy: the gauge
 was registered at import, nothing set it, and it was served as 0.0. Seven more
 gauges were served the same way, so a second test checks that the endpoint
-serves no warehouse_ sample at all.
+serves no warehouse_ sample at all, and a third that the Documentation page
+quotes none of the speed-up figures nothing in this repo measures.
 
 Runs offline in about a second: no LLM, database, Redis or torch.
 """
@@ -88,3 +89,10 @@ def test_metrics_endpoint_serves_no_unset_gauges():
               for line in body.splitlines() if line.startswith("warehouse_")}
     assert served == set()
 
+
+def test_documentation_quotes_no_unmeasured_figures():
+    # Speed-up figures carried over from upstream; nothing in this repo measures them.
+    page = (Path(__file__).resolve().parent.parent
+            / "src/ui/web/src/pages/Documentation.tsx").read_text()
+    figures = ["by 95%", "50-90%", "50-80%", "95% reduction", "100-200ms"]
+    assert [f for f in figures if f in page] == []
