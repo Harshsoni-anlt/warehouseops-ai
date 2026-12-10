@@ -148,7 +148,7 @@ const Documentation: React.FC = () => {
   const architectureComponents = [
     {
       name: "Multi-Agent System",
-      description: "Planner/Router + specialized agents (Equipment, Operations, Safety, Forecasting, Document)",
+      description: "Planner/Router + specialized agents (Inventory, Equipment, Operations, Safety, Forecasting, Document)",
       status: "✅ Production Ready",
       icon: <ArchitectureIcon />
     },
@@ -1239,7 +1239,7 @@ const Documentation: React.FC = () => {
               <AlertTitle>✅ What's Complete</AlertTitle>
               <Typography variant="body2">
                 • Multi-agent orchestration with LangGraph + MCP integration<br/>
-                • <strong>Specialized Agents:</strong> Equipment, Operations, Safety, Forecasting, Document<br/>
+                • <strong>Specialized Agents:</strong> Inventory, Equipment, Operations, Safety, Forecasting, Document<br/>
                 • <strong>Action tools</strong> across all agents<br/>
                 • LLM inference integration (Llama 3.3 Nemotron Super 49B + MiniLM + Vision models)<br/>
                 • <strong>Document Processing:</strong> 6-stage the guardrails layer pipeline with vision models<br/>
@@ -1510,7 +1510,7 @@ const Documentation: React.FC = () => {
                 <Card variant="outlined" sx={{ bgcolor: 'success.light', color: 'success.contrastText' }}>
                   <CardContent>
                     <Typography variant="subtitle1" gutterBottom>Data Leakage Fix</Typography>
-                    <Typography variant="body2">The answer comes from the natural-language text the agent writes, not from its structured data fields</Typography>
+                    <Typography variant="body2">The answer is built from the natural-language text the agent writes, not from a dump of its structured data</Typography>
                   </CardContent>
                 </Card>
               </Grid>
