@@ -7,7 +7,7 @@
 
 ![WarehouseOps AI walkthrough](docs/demo.gif)
 
-*Recorded before the forecasting metrics came from real training runs. The forecasting page in it shows an XGBoost banner and an 87.5% average accuracy that the app no longer displays.*
+*Recorded from the current app on seeded demo data with no model key, so the assistant and document extraction are not shown.*
 
 > Built on an Apache-2.0 multi-agent warehouse reference architecture published
 > by NVIDIA — the kind of reference implementation that exists to be built on.
