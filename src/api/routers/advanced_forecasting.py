@@ -115,7 +115,7 @@ class BusinessIntelligenceSummary(BaseModel):
     total_skus: int
     low_stock_items: int
     high_demand_items: int
-    forecast_accuracy: float
+    forecast_accuracy: Optional[float]
     reorder_recommendations: int
     model_performance: List[ModelPerformanceMetrics]
 
@@ -373,81 +373,12 @@ class AdvancedForecastingService:
             return cached[1]
         logger.info("📊 Calculating model performance metrics...")
 
-        try:
-            # Try to get real metrics first, fallback to simulated if needed
-            try:
-                metrics = await self._calculate_real_model_metrics()
-                if metrics:
-                    self._mpm_cache = (_now, metrics)
-                    return metrics
-            except Exception as e:
-                logger.warning(f"Could not calculate real metrics, using fallback: {e}")
-            
-            # Fallback to simulated metrics (to be replaced with real data)
-            metrics = [
-                ModelPerformanceMetrics(
-                    model_name="Random Forest",
-                    accuracy_score=0.85,
-                    mape=12.5,
-                    last_training_date=(datetime.now() - timedelta(days=1)).isoformat(),
-                    prediction_count=1250,
-                    drift_score=0.15,
-                    status="HEALTHY"
-                ),
-                ModelPerformanceMetrics(
-                    model_name="XGBoost",
-                    accuracy_score=0.82,
-                    mape=15.8,
-                    last_training_date=(datetime.now() - timedelta(hours=6)).isoformat(),
-                    prediction_count=1180,
-                    drift_score=0.18,
-                    status="HEALTHY"
-                ),
-                ModelPerformanceMetrics(
-                    model_name="Gradient Boosting",
-                    accuracy_score=0.78,
-                    mape=14.2,
-                    last_training_date=(datetime.now() - timedelta(days=2)).isoformat(),
-                    prediction_count=1100,
-                    drift_score=0.22,
-                    status="WARNING"
-                ),
-                ModelPerformanceMetrics(
-                    model_name="Linear Regression",
-                    accuracy_score=0.72,
-                    mape=18.7,
-                    last_training_date=(datetime.now() - timedelta(days=3)).isoformat(),
-                    prediction_count=980,
-                    drift_score=0.31,
-                    status="NEEDS_RETRAINING"
-                ),
-                ModelPerformanceMetrics(
-                    model_name="Ridge Regression",
-                    accuracy_score=0.75,
-                    mape=16.3,
-                    last_training_date=(datetime.now() - timedelta(days=1)).isoformat(),
-                    prediction_count=1050,
-                    drift_score=0.25,
-                    status="WARNING"
-                ),
-                ModelPerformanceMetrics(
-                    model_name="Support Vector Regression",
-                    accuracy_score=0.70,
-                    mape=20.1,
-                    last_training_date=(datetime.now() - timedelta(days=4)).isoformat(),
-                    prediction_count=920,
-                    drift_score=0.35,
-                    status="NEEDS_RETRAINING"
-                )
-            ]
-            
+        # Only metrics computed from training runs. Nothing trained, nothing shown.
+        metrics = await self._calculate_real_model_metrics()
+        if metrics:
             self._mpm_cache = (_now, metrics)
-            return metrics
-            
-        except Exception as e:
-            logger.error(f"❌ Failed to get model performance metrics: {e}")
-            raise
-    
+        return metrics
+
     async def _calculate_real_model_metrics(self) -> List[ModelPerformanceMetrics]:
         """Calculate real model performance metrics from actual data"""
         metrics = []
@@ -467,6 +398,8 @@ class AdvancedForecastingService:
                     # Calculate actual performance metrics
                     accuracy = await self._calculate_model_accuracy(model_name)
                     mape = await self._calculate_model_mape(model_name)
+                    if accuracy is None or mape is None:
+                        continue
                     prediction_count = await self._get_prediction_count(model_name)
                     drift_score = await self._calculate_drift_score(model_name)
                     last_training = await self._get_last_training_date(model_name)
@@ -522,17 +455,16 @@ class AdvancedForecastingService:
                 logger.info(f"📊 Found {len(model_names)} active models in database: {model_names}")
                 return model_names
             
-            # Fallback to default models if no training history
-            logger.warning("No active models found in database, using fallback list")
-            return ["Random Forest", "XGBoost", "Gradient Boosting", "Linear Regression", "Ridge Regression", "Support Vector Regression"]
+            logger.info("No model trained in the last 30 days")
+            return []
             
         except Exception as e:
             logger.warning(f"Could not get active model names: {e}")
             import traceback
             logger.warning(traceback.format_exc())
-            return ["Random Forest", "XGBoost", "Gradient Boosting", "Linear Regression", "Ridge Regression", "Support Vector Regression"]
+            return []
     
-    async def _calculate_model_accuracy(self, model_name: str) -> float:
+    async def _calculate_model_accuracy(self, model_name: str) -> Optional[float]:
         """Calculate actual model accuracy from training history or predictions"""
         try:
             # First, try to get accuracy from most recent training
@@ -563,13 +495,13 @@ class AdvancedForecastingService:
             """
             
             result = await self.db_pool.fetchval(prediction_query, model_name)
-            return float(result) if result is not None else 0.75
+            return float(result) if result is not None else None
                 
         except Exception as e:
             logger.warning(f"Could not calculate accuracy for {model_name}: {e}")
-            return 0.75  # Default accuracy
+            return None
     
-    async def _calculate_model_mape(self, model_name: str) -> float:
+    async def _calculate_model_mape(self, model_name: str) -> Optional[float]:
         """Calculate Mean Absolute Percentage Error from training history or predictions"""
         try:
             # First, try to get MAPE from most recent training
@@ -597,11 +529,11 @@ class AdvancedForecastingService:
             """
             
             result = await self.db_pool.fetchval(prediction_query, model_name)
-            return float(result) if result is not None else 15.0
+            return float(result) if result is not None else None
                 
         except Exception as e:
             logger.warning(f"Could not calculate MAPE for {model_name}: {e}")
-            return 15.0  # Default MAPE
+            return None
     
     async def _get_prediction_count(self, model_name: str) -> int:
         """Get count of recent predictions for the model"""
@@ -614,11 +546,11 @@ class AdvancedForecastingService:
             """
             
             result = await self.db_pool.fetchval(query, model_name)
-            return int(result) if result is not None else 1000
+            return int(result) if result is not None else 0
                 
         except Exception as e:
             logger.warning(f"Could not get prediction count for {model_name}: {e}")
-            return 1000  # Default count
+            return 0
     
     async def _calculate_drift_score(self, model_name: str) -> float:
         """Calculate model drift score based on recent performance degradation"""
@@ -659,7 +591,7 @@ class AdvancedForecastingService:
         """Get the last training date for the model"""
         try:
             query = """
-            SELECT MAX(training_date) 
+            SELECT MAX(training_date) AS last_training_date
             FROM model_training_history 
             WHERE model_name = $1
             """
@@ -752,7 +684,7 @@ class AdvancedForecastingService:
             reorder_recommendations = await self.generate_reorder_recommendations()
             
             # Calculate overall forecast accuracy (simplified)
-            forecast_accuracy = np.mean([m.accuracy_score for m in model_metrics])
+            forecast_accuracy = float(np.mean([m.accuracy_score for m in model_metrics])) if model_metrics else None
             
             summary = BusinessIntelligenceSummary(
                 total_skus=inventory_summary['total_skus'],
@@ -899,14 +831,14 @@ class AdvancedForecastingService:
                     if successful_forecasts > 0:
                         # Get average accuracy from model performance
                         model_performance = await self.get_model_performance_metrics()
-                        avg_accuracy = np.mean([m.accuracy_score for m in model_performance]) * 100 if model_performance else 0
+                        avg_accuracy = round(float(np.mean([m.accuracy_score for m in model_performance])) * 100, 1) if model_performance else None
                         
                         forecast_analytics = {
                             "total_predicted_demand": round(total_predicted_demand, 1),
                             "trending_up": trending_up,
                             "trending_down": trending_down,
                             "stable_trends": stable_trends,
-                            "avg_forecast_accuracy": round(avg_accuracy, 1),
+                            "avg_forecast_accuracy": avg_accuracy,
                             "skus_forecasted": successful_forecasts
                         }
                         logger.info(f"✅ Generated forecast analytics: {trending_up} up, {trending_down} down, {stable_trends} stable")
@@ -952,7 +884,7 @@ class AdvancedForecastingService:
             model_performance = await self.get_model_performance_metrics()
             model_analytics = {
                 "total_models": len(model_performance),
-                "avg_accuracy": round(np.mean([m.accuracy_score for m in model_performance]) * 100, 1),  # Convert to percentage
+                "avg_accuracy": round(float(np.mean([m.accuracy_score for m in model_performance])) * 100, 1) if model_performance else None,  # Convert to percentage
                 "best_model": max(model_performance, key=lambda x: x.accuracy_score).model_name if model_performance else "N/A",
                 "worst_model": min(model_performance, key=lambda x: x.accuracy_score).model_name if model_performance else "N/A",
                 "models_above_80": len([m for m in model_performance if m.accuracy_score > 0.80]),  # Fixed: accuracy_score is 0-1, not 0-100

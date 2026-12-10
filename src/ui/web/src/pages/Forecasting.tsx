@@ -313,7 +313,7 @@ const ForecastingPage: React.FC = () => {
                 </Typography>
               </Box>
               <Typography variant="h4" component="div" sx={{ mt: 1 }}>
-                {(dashboardData as any)?.model_performance ? 
+                {(dashboardData as any)?.model_performance?.length ? 
                   `${((dashboardData as any).model_performance.reduce((acc: number, m: any) => acc + m.accuracy_score, 0) / (dashboardData as any).model_performance.length * 100).toFixed(1)}%` 
                   : 'N/A'
                 }
@@ -682,7 +682,9 @@ const ForecastingPage: React.FC = () => {
                     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                       <Box>
                         <Typography variant="h4" fontWeight="bold">
-                          {(dashboardData as any).business_intelligence.model_analytics?.avg_accuracy || 0}%
+                          {(dashboardData as any).business_intelligence.model_analytics?.avg_accuracy != null
+                            ? `${(dashboardData as any).business_intelligence.model_analytics.avg_accuracy}%`
+                            : 'N/A'}
                         </Typography>
                         <Typography variant="body2" sx={{ opacity: 0.9 }}>
                           Avg Accuracy
