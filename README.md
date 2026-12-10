@@ -106,7 +106,7 @@ Everything below is my work:
 - An Import Data screen so you can load your own CSVs
 - Routing transparency in the chat — which agent answered, and which terms
   triggered it
-- 52 tests where there were none for this layer
+- 54 tests where there were none for this layer
 
 ## Why this exists
 
@@ -235,19 +235,23 @@ Covers the SQLite retrieval layer (including the PostgreSQL-idiom translation
 shim), the ChromaDB vector retriever, agent routing, the inventory agent
 against a real database file, the demo's forecasting metrics, and that the
 pick accuracy and the rate and KPI figures four unwired stubs hard-coded are
-now None. The metrics endpoint (`GET /api/v1/metrics`) no longer publishes a
-pick accuracy; it used to serve one that nothing set, as 0.0.
+now None. The metrics endpoint (`GET /api/v1/metrics`) no longer publishes
+gauges that nothing sets; it used to serve a pick accuracy and seven others
+(active users, safety score, compliance checks passed, failed and pending, PPE
+compliance, training completion) as 0.0. The Documentation page no longer
+quotes speed-up figures that nothing here measures, or tool and agent counts
+that the code does not match.
 
 These counts can be checked:
 
 | Claim | Command | Reports |
 |---|---|---|
-| 52 tests in all | `pytest --collect-only -q` | a count per test file: 3 + 29 + 8 + 1 + 1 + 1 + 1 + 6 + 2 |
+| 54 tests in all | `pytest --collect-only -q` | a count per test file: 3 + 29 + 8 + 1 + 3 + 1 + 1 + 6 + 2 |
 | 29 routing regression tests | `pytest --collect-only -q tests/test_intent_routing.py` | `tests/test_intent_routing.py: 29` |
 | 19 tools over MCP | `pytest tests/test_mcp_tool_count.py -s` | the 19 names, by adapter |
 | A PDF with no text is flagged for review and left unread | `pytest tests/test_scanned_pdf.py` | one test: the function the upload route schedules, run on a PDF with no text, with no key |
 | The demo's MAPE is the Train button's hold-out MAPE | `pytest tests/test_demo_mape.py` | three tests: seeded scores match a Train run on the same rows, nothing is shown before training, the forecast repeats |
-| Four unwired stubs no longer hard-code pick accuracy, pick and pack rates or KPI figures | `pytest tests/test_no_made_up_kpis.py` | one test: the 20 figures those stubs hard-coded (98.5%, 99.5%, 0.98 and others) are None, and the legacy operations agent's fallback answer and model context show n/a with the reason. `GET /api/v1/metrics` carries no pick accuracy. Headcounts in two of the stubs are still fixed. |
+| Four unwired stubs no longer hard-code pick accuracy, pick and pack rates or KPI figures, and the metrics endpoint serves no gauge that nothing sets | `pytest tests/test_no_made_up_kpis.py` | three tests: the 20 figures those stubs hard-coded (98.5%, 99.5%, 0.98 and others) are None, and the legacy operations agent's fallback answer and model context show n/a with the reason. `GET /api/v1/metrics` serves no `warehouse_` sample. The Documentation page quotes none of the five speed-up and latency figures it carried over from upstream, nor its old tool and agent counts. Headcounts in two of the stubs are still fixed. |
 
 The tool count reads the adapter source; it does not start the app.
 
