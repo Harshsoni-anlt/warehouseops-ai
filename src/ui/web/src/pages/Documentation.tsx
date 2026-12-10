@@ -139,8 +139,8 @@ const Documentation: React.FC = () => {
     },
     {
       step: 5,
-      title: "Run fully offline (optional)",
-      description: "No API key and no network calls at all",
+      title: "Run the assistant on Ollama (optional)",
+      description: "No API key. Fonts still load from Google, and the embedding model from Hugging Face",
       code: "# in .env\nLLM_PROVIDER=ollama\n\nollama pull qwen2.5:7b-instruct"
     }
   ];

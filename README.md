@@ -75,7 +75,7 @@ count, and I don't claim one) and the whole infrastructure layer was replaced.
 Everything below is my work:
 
 **Infrastructure, swapped behind the existing interfaces**
-- Inference → Groq's hosted API, or local Ollama for a fully offline run
+- Inference → Groq's hosted API, or a local Ollama server
 - Embeddings → `sentence-transformers` on CPU
 - Vector store → ChromaDB, persisted to disk
 - Database → SQLite, including a translation shim for the PostgreSQL idioms the
@@ -189,8 +189,12 @@ curl -s -X POST localhost:8000/api/v1/chat \
   -d '{"message":"Which items are below reorder point?"}'
 ```
 
-**Fully offline?** Set `LLM_PROVIDER=ollama` in `.env` and
-`ollama pull qwen2.5:7b-instruct` — no API key, no network.
+**No API key?** Set `LLM_PROVIDER=ollama` in `.env` and run
+`ollama pull qwen2.5:7b-instruct`, a one-off download of the chat model. The
+assistant's calls then go to that local server. The app still goes online:
+the console loads its fonts from Google on every page, and the embedding model
+is downloaded from Hugging Face on first use and looked up there on each start
+after that, unless you start the API with `HF_HUB_OFFLINE=1`.
 
 Stuck? See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
