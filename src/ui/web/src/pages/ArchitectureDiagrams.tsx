@@ -17,8 +17,6 @@ import {
   AccordionSummary,
   AccordionDetails,
   Link,
-  Alert,
-  AlertTitle,
   Breadcrumbs,
   ImageList,
   ImageListItem,
@@ -65,8 +63,7 @@ const ArchitectureDiagrams: React.FC = () => {
         "Equipment management UI",
         "Operations monitoring",
         "Safety incident reporting"
-      ],
-      status: "✅ Complete"
+      ]
     },
     {
       name: "API Gateway",
@@ -79,8 +76,7 @@ const ArchitectureDiagrams: React.FC = () => {
         "Rate limiting and throttling",
         "Request/response validation",
         "Error handling and logging"
-      ],
-      status: "✅ Complete"
+      ]
     },
     {
       name: "Multi-Agent System",
@@ -93,8 +89,7 @@ const ArchitectureDiagrams: React.FC = () => {
         "Context management and memory",
         "Response generation and formatting",
         "Error handling and fallbacks"
-      ],
-      status: "✅ Complete"
+      ]
     },
     {
       name: "Specialized Agents",
@@ -107,22 +102,16 @@ const ArchitectureDiagrams: React.FC = () => {
         "Tool execution and validation",
         "Domain-specific reasoning",
         "Action planning and execution"
-      ],
-      status: "✅ Complete"
+      ]
     },
     {
       name: "MCP Framework",
-      description: "Model Context Protocol for dynamic tool discovery and execution",
-      technologies: ["MCP Protocol", "Python", "HTTP/WebSocket", "Tool Registry"],
+      description: "MCP-style tool adapters with dynamic discovery and in-process execution; nothing speaks the MCP wire protocol",
+      technologies: ["Python", "Tool Registry"],
       responsibilities: [
         "Dynamic tool discovery",
-        "Tool binding and execution",
-        "Service discovery and registry",
-        "Tool validation and monitoring",
-        "Multi-server communication",
-        "Resource management"
-      ],
-      status: "✅ Complete"
+        "In-process tool execution"
+      ]
     },
     {
       name: "Reasoning Engine",
@@ -135,22 +124,19 @@ const ArchitectureDiagrams: React.FC = () => {
         "Causal reasoning",
         "Pattern recognition",
         "Confidence scoring"
-      ],
-      status: "✅ Complete"
+      ]
     },
     {
       name: "Data Layer",
       description: "Hybrid data storage with SQLite and ChromaDB",
-      technologies: ["PostgreSQL", "TimescaleDB", "ChromaDB", "Redis", "SQL"],
+      technologies: ["SQLite", "ChromaDB", "Redis (optional)", "SQL"],
       responsibilities: [
         "Structured data storage",
         "Time-series data management",
-        "Vector similarity search",
         "Caching and session management",
         "Data migration and versioning",
         "Backup and recovery"
-      ],
-      status: "✅ Complete"
+      ]
     },
     {
       name: "External Integrations",
@@ -163,22 +149,16 @@ const ArchitectureDiagrams: React.FC = () => {
         "Time and attendance tracking",
         "ERP system integration",
         "Third-party API management"
-      ],
-      status: "🔄 In Progress"
+      ]
     },
     {
-      name: "Monitoring Stack",
-      description: "Comprehensive monitoring with Prometheus, Grafana, and Alertmanager",
-      technologies: ["Prometheus", "Grafana", "Alertmanager", "Node Exporter"],
+      name: "Metrics",
+      description: "A metrics endpoint in Prometheus text format; no Prometheus, Grafana or Alertmanager is set up",
+      technologies: ["prometheus_client", "FastAPI"],
       responsibilities: [
-        "Metrics collection and storage",
-        "Visualization and dashboards",
-        "Alert routing and notifications",
-        "Performance monitoring",
-        "Health checks and status",
-        "Log aggregation and analysis"
-      ],
-      status: "✅ Complete"
+        "Request counts and durations at /api/v1/metrics",
+        "Health checks at /api/v1/health"
+      ]
     }
   ];
 
@@ -228,9 +208,9 @@ const ArchitectureDiagrams: React.FC = () => {
     {
       step: 7,
       title: "Data Retrieval",
-      description: "Hybrid RAG system retrieves relevant data",
-      components: ["PostgreSQL", "ChromaDB", "Vector Search", "SQL Queries"],
-      details: "System queries both structured (PostgreSQL) and vector (ChromaDB) databases for relevant information"
+      description: "The agents' retriever reads relevant data",
+      components: ["SQLite", "SQL Queries"],
+      details: "The retriever queries SQLite. Its ChromaDB vector step is a placeholder that returns no results."
     },
     {
       step: 8,
@@ -309,7 +289,7 @@ const ArchitectureDiagrams: React.FC = () => {
           System Architecture and Flow Diagrams
         </Typography>
         <Typography variant="body1" sx={{ mb: 2 }}>
-          Comprehensive visual documentation of the WarehouseOps AI architecture, 
+          Visual documentation of the WarehouseOps AI architecture, 
           including system components, data flow, agent interactions, and MCP framework design.
         </Typography>
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 3 }}>
@@ -319,13 +299,6 @@ const ArchitectureDiagrams: React.FC = () => {
           <Chip label="MCP Framework" color="warning" />
         </Box>
       </Box>
-
-      {/* Status Alert */}
-      <Alert severity="success" sx={{ mb: 4 }}>
-        <AlertTitle>🏗️ Complete Architecture Documentation</AlertTitle>
-        The system architecture is fully documented with detailed component descriptions, 
-        data flow diagrams, and interaction patterns for all major system components.
-      </Alert>
 
       {/* System Architecture Overview */}
       <Accordion expanded={expandedSection === 'overview'} onChange={handleChange('overview')}>
@@ -378,11 +351,6 @@ const ArchitectureDiagrams: React.FC = () => {
                         ))}
                       </List>
                     </Box>
-                    <Chip 
-                      label={component.status} 
-                      color={component.status.includes('✅') ? 'success' : 'warning'}
-                      size="small"
-                    />
                   </CardContent>
                 </Card>
               </Grid>
@@ -673,26 +641,20 @@ const ArchitectureDiagrams: React.FC = () => {
                   <List dense>
                     <ListItem>
                       <ListItemText 
-                        primary="PostgreSQL" 
-                        secondary="Primary relational database for structured data"
-                      />
-                    </ListItem>
-                    <ListItem>
-                      <ListItemText 
-                        primary="TimescaleDB" 
-                        secondary="Time-series data extension for telemetry"
+                        primary="SQLite" 
+                        secondary="Primary relational database for structured data, one local file"
                       />
                     </ListItem>
                     <ListItem>
                       <ListItemText 
                         primary="ChromaDB" 
-                        secondary="Vector database for semantic search"
+                        secondary="Vector database; its search is in the code but the agents' retriever does not call it"
                       />
                     </ListItem>
                     <ListItem>
                       <ListItemText 
                         primary="Redis" 
-                        secondary="In-memory caching and session storage"
+                        secondary="Optional cache; an in-memory fallback is used without it"
                       />
                     </ListItem>
                   </List>
@@ -714,20 +676,8 @@ const ArchitectureDiagrams: React.FC = () => {
                     </ListItem>
                     <ListItem>
                       <ListItemText 
-                        primary="Kubernetes" 
-                        secondary="Container orchestration for production"
-                      />
-                    </ListItem>
-                    <ListItem>
-                      <ListItemText 
-                        primary="Prometheus" 
-                        secondary="Metrics collection and monitoring"
-                      />
-                    </ListItem>
-                    <ListItem>
-                      <ListItemText 
-                        primary="Grafana" 
-                        secondary="Visualization and dashboarding"
+                        primary="prometheus_client" 
+                        secondary="Serves /api/v1/metrics in Prometheus text format; no Prometheus server is set up"
                       />
                     </ListItem>
                   </List>

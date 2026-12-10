@@ -29,7 +29,7 @@ import {
   GitHub as GitHubIcon,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
-import { CodeBlock, SectionAccordion, InfoCard, MethodChip, StatusChip } from '../components/common';
+import { CodeBlock, SectionAccordion, InfoCard, MethodChip } from '../components/common';
 
 const APIReference: React.FC = () => {
   const navigate = useNavigate();
@@ -39,67 +39,58 @@ const APIReference: React.FC = () => {
     setExpandedSection(isExpanded ? panel : false);
   };
 
+  // Every path here is a route the API mounts (src/api/routers, src/api/app.py).
+  // The running backend lists all of them at /docs.
   const apiCategories = [
     {
       name: "Core Chat",
       description: "Main chat interface and agent routing",
       endpoints: [
-        { method: "POST", path: "/api/v1/chat", description: "Main chat interface with agent routing", status: "✅ Working" },
-        { method: "GET", path: "/api/v1/health", description: "System health check", status: "✅ Working" },
-        { method: "GET", path: "/api/v1/metrics", description: "Prometheus metrics", status: "✅ Working" }
+        { method: "POST", path: "/api/v1/chat", description: "Main chat interface with agent routing" },
+        { method: "GET", path: "/api/v1/health", description: "System health check" },
+        { method: "GET", path: "/api/v1/metrics", description: "Metrics in Prometheus text format" }
       ]
     },
     {
       name: "Agent Operations",
-      description: "Specialized agent operations and tool execution",
+      description: "Equipment, operations and safety records",
       endpoints: [
-        { method: "GET", path: "/api/v1/equipment/assignments", description: "Get equipment assignments", status: "✅ Working" },
-        { method: "POST", path: "/api/v1/operations/waves", description: "Create pick waves", status: "✅ Working" },
-        { method: "POST", path: "/api/v1/safety/incidents", description: "Log safety incidents", status: "✅ Working" },
-        { method: "GET", path: "/api/v1/equipment/status", description: "Get equipment status", status: "✅ Working" },
-        { method: "POST", path: "/api/v1/operations/tasks", description: "Assign tasks to workers", status: "✅ Working" }
+        { method: "GET", path: "/api/v1/equipment/assignments", description: "Get equipment assignments" },
+        { method: "GET", path: "/api/v1/equipment/{asset_id}/status", description: "Get one asset's status" },
+        { method: "POST", path: "/api/v1/safety/incidents", description: "Log safety incidents" },
+        { method: "POST", path: "/api/v1/operations/tasks", description: "Create a task" },
+        { method: "POST", path: "/api/v1/operations/tasks/{task_id}/assign", description: "Assign a task to a worker" }
       ]
     },
     {
       name: "MCP Framework",
-      description: "Model Context Protocol tool discovery and execution",
+      description: "In-process tool discovery and execution",
       endpoints: [
-        { method: "GET", path: "/api/v1/mcp/tools", description: "Discover available tools", status: "✅ Working" },
-        { method: "GET", path: "/api/v1/mcp/status", description: "MCP system status", status: "✅ Working" },
-        { method: "POST", path: "/api/v1/mcp/execute", description: "Execute MCP tools", status: "✅ Working" },
-        { method: "GET", path: "/api/v1/mcp/adapters", description: "List registered adapters", status: "✅ Working" }
+        { method: "GET", path: "/api/v1/mcp/tools", description: "Discover available tools" },
+        { method: "GET", path: "/api/v1/mcp/status", description: "Tool discovery status" },
+        { method: "POST", path: "/api/v1/mcp/tools/execute", description: "Execute one tool" },
+        { method: "GET", path: "/api/v1/mcp/agents", description: "Agents and their adapter state" }
       ]
     },
     {
       name: "Reasoning Engine",
-      description: "Advanced reasoning capabilities and analysis",
+      description: "Reasoning analysis",
       endpoints: [
-        { method: "POST", path: "/api/v1/reasoning/analyze", description: "Deep reasoning analysis", status: "✅ Working" },
-        { method: "GET", path: "/api/v1/reasoning/types", description: "Available reasoning types", status: "✅ Working" },
-        { method: "POST", path: "/api/v1/reasoning/chat-with-reasoning", description: "Chat with reasoning", status: "✅ Working" },
-        { method: "GET", path: "/api/v1/reasoning/insights", description: "Get reasoning insights", status: "⚠️ Partial" }
+        { method: "POST", path: "/api/v1/reasoning/analyze", description: "Reasoning analysis" },
+        { method: "GET", path: "/api/v1/reasoning/types", description: "Available reasoning types" },
+        { method: "POST", path: "/api/v1/reasoning/chat-with-reasoning", description: "Chat with reasoning" },
+        { method: "GET", path: "/api/v1/reasoning/insights/{session_id}", description: "Get reasoning insights" }
       ]
     },
     {
       name: "Authentication",
       description: "User authentication and authorization",
       endpoints: [
-        { method: "POST", path: "/api/v1/auth/login", description: "User login", status: "✅ Working" },
-        { method: "POST", path: "/api/v1/auth/logout", description: "User logout", status: "✅ Working" },
-        { method: "GET", path: "/api/v1/auth/profile", description: "Get user profile", status: "✅ Working" },
-        { method: "POST", path: "/api/v1/auth/refresh", description: "Refresh JWT token", status: "✅ Working" },
-        { method: "GET", path: "/api/v1/auth/users/public", description: "Get list of users for dropdown selection (public, no auth required)", status: "✅ Working" },
-        { method: "GET", path: "/api/v1/auth/users", description: "Get all users (admin only)", status: "✅ Working" }
-      ]
-    },
-    {
-      name: "Monitoring",
-      description: "System monitoring and observability",
-      endpoints: [
-        { method: "GET", path: "/api/v1/monitoring/health", description: "Detailed health check", status: "✅ Working" },
-        { method: "GET", path: "/api/v1/monitoring/metrics", description: "System metrics", status: "✅ Working" },
-        { method: "GET", path: "/api/v1/monitoring/logs", description: "System logs", status: "✅ Working" },
-        { method: "GET", path: "/api/v1/monitoring/alerts", description: "Active alerts", status: "✅ Working" }
+        { method: "POST", path: "/api/v1/auth/login", description: "User login" },
+        { method: "GET", path: "/api/v1/auth/me", description: "Get the current user" },
+        { method: "POST", path: "/api/v1/auth/refresh", description: "Refresh JWT token" },
+        { method: "GET", path: "/api/v1/auth/users/public", description: "Get list of users for dropdown selection (public, no auth required)" },
+        { method: "GET", path: "/api/v1/auth/users", description: "Get all users (admin only)" }
       ]
     }
   ];
@@ -238,25 +229,23 @@ const APIReference: React.FC = () => {
           API Reference
         </Typography>
         <Typography variant="h5" component="h2" gutterBottom color="text.secondary">
-          Comprehensive API Documentation
+          Routes and examples
         </Typography>
         <Typography variant="body1" sx={{ mb: 2 }}>
-          Complete reference for all API endpoints in the WarehouseOps AI. 
-          This documentation covers authentication, agent operations, MCP framework, reasoning engine, and monitoring APIs.
+          The main routes of the WarehouseOps AI API: chat, agent operations, MCP tools, reasoning and authentication.
         </Typography>
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 3 }}>
           <Chip label="REST API" color="primary" />
           <Chip label="OpenAPI/Swagger" color="secondary" />
           <Chip label="JWT Authentication" color="info" />
-          <Chip label="Real-time" color="warning" />
         </Box>
       </Box>
 
       {/* Status Alert */}
-      <Alert severity="success" sx={{ mb: 4 }}>
-        <AlertTitle>✅ All Core APIs Working</AlertTitle>
-        All essential API endpoints are operational and tested. The system provides comprehensive REST API coverage 
-        with proper authentication, error handling, and documentation.
+      <Alert severity="info" sx={{ mb: 4 }}>
+        <AlertTitle>A selection of routes</AlertTitle>
+        Each path below is a route the API mounts. The running backend lists every route, with its request and
+        response shapes, at /docs.
       </Alert>
 
       {/* Base URL */}
@@ -274,7 +263,7 @@ const APIReference: React.FC = () => {
                 <ListItem>
                   <ListItemText 
                     primary="Development (localhost only)" 
-                    secondary="http://localhost:8002"
+                    secondary="http://localhost:8000"
                   />
                   {/* Security: HTTP protocol is acceptable for localhost in development/testing only.
                       Production deployments must use HTTPS to encrypt API communications.
@@ -282,33 +271,22 @@ const APIReference: React.FC = () => {
                       - localhost (127.0.0.1, 0.0.0.0) - development/testing only
                       Production external services must use HTTPS */}
                 </ListItem>
-                <ListItem>
-                  <ListItemText 
-                    primary="Staging" 
-                    secondary="https://staging-api.warehouse-assistant.com"
-                  />
-                </ListItem>
-                <ListItem>
-                  <ListItemText 
-                    primary="Production" 
-                    secondary="https://api.warehouse-assistant.com"
-                  />
-                </ListItem>
               </List>
             </InfoCard>
           </Grid>
           <Grid item xs={12} md={6}>
             <InfoCard title="🔐 Authentication">
               <Typography variant="body2" sx={{ mb: 2 }}>
-                All API requests require JWT authentication via Authorization header:
+                Only some /api/v1/auth routes check a JWT: the current user's profile, password change and
+                permissions, and the admin-only user routes. No other route checks one. Send it in the
+                Authorization header:
               </Typography>
               <CodeBlock>
 {`Authorization: Bearer <jwt_token>
 
 # Example
 curl -H "Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
-  -H "Content-Type: application/json"
-  https://api.warehouse-assistant.com/api/v1/chat`}
+  http://localhost:8000/api/v1/auth/me`}
               </CodeBlock>
             </InfoCard>
           </Grid>
@@ -337,7 +315,6 @@ curl -H "Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
                             <Typography variant="body2" sx={{ fontFamily: 'monospace' }}>
                               {endpoint.path}
                             </Typography>
-                            <StatusChip status={endpoint.status} />
                           </Box>
                         }
                         secondary={endpoint.description}

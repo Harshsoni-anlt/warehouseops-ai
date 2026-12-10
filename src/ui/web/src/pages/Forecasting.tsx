@@ -1317,7 +1317,7 @@ const ForecastingPage: React.FC = () => {
                 Training Completed!
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                The models have been successfully trained and are ready for use.
+                The models are trained and scored on held-out history. The forecast itself is a 30-day heuristic and does not use them.
               </Typography>
             </Box>
           )}

@@ -63,7 +63,7 @@ Then **upload your own CSV** and it answers from your rows, added to the sample 
 | **Bring your own data** | Upload a CSV of inventory, stock movements or equipment. Your rows are added to the sample data, or replace it for that dataset if you switch that on. |
 | **Read documents** | Drop in an invoice or a filing — text extraction plus an LLM pulls vendor, dates, totals and line items into a table. |
 | **Forecast demand** | Train scikit-learn models on movement history, compare MAPE across model types, get reorder recommendations. |
-| **Tools over MCP** | 19 agent actions exposed as discoverable Model Context Protocol tools, with a dashboard to search and execute them. |
+| **MCP-style tools** | 19 agent actions exposed as discoverable MCP-style tools, run in-process (nothing speaks the MCP wire protocol), with a dashboard to search and execute them. |
 
 ## What I changed
 
@@ -119,7 +119,7 @@ Enterprise "agentic operations" demos usually assume a GPU cluster, a managed ve
 | Vector store | Managed vector DB server | **ChromaDB** (local, persistent) |
 | Relational data | PostgreSQL / TimescaleDB | **SQLite** (single file, auto-seeded) |
 | Forecasting | GPU training cluster | **scikit-learn** on CPU |
-| Orchestration | Same | **LangGraph** planner + **MCP** tool routing |
+| Orchestration | Same | **LangGraph** planner + MCP-style tool discovery |
 | Guardrails | Same | **NeMo Guardrails** (open source) |
 
 Every backend was swapped behind a stable interface, so the multi-agent design, tool routing, guardrails and web console are unchanged — only the infrastructure got cheaper.
@@ -132,7 +132,7 @@ Every backend was swapped behind a stable interface, so the multi-agent design, 
                              LangGraph planner
                                      │
                      ┌───────────────┼───────────────┐
-             MCP tool routing + NeMo Guardrails + memory
+         MCP-style tool discovery + NeMo Guardrails + memory
                                      │
    ┌──────────┬──────────┬──────────┬──────────┬──────────┐
  Inventory  Equipment   Safety   Forecasting  Document   … agents
