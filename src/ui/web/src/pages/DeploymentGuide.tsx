@@ -115,7 +115,7 @@ const DeploymentGuide: React.FC = () => {
       description: "Install required software and dependencies",
       content: [
         "Install Docker and Docker Compose",
-        "Set up  GPU drivers (for ChromaDB)",
+        "No GPU needed: embeddings and ChromaDB run on CPU",
         "Configure  API keys"
       ]
     },

@@ -845,7 +845,7 @@ const Documentation: React.FC = () => {
               a real-time demand estimate and reorder recommendations.
             </Typography>
             <Alert severity="success" sx={{ mb: 3 }}>
-              <AlertTitle>✅ Production Ready</AlertTitle>
+              <AlertTitle>What it does</AlertTitle>
               <Typography variant="body2">
                 • 4 scikit-learn models, compared on hold-out MAPE<br/>
                 • Real-Time Model Performance Tracking<br/>
@@ -949,9 +949,9 @@ const Documentation: React.FC = () => {
                 <CardContent>
                   <Typography variant="subtitle1" gutterBottom>Performance Tracking</Typography>
                   <Typography variant="body2">
-                    • Real-time accuracy monitoring<br/>
+                    • Accuracy and MAPE from the latest training run<br/>
                     • MAPE calculation<br/>
-                    • Drift detection<br/>
+                    • Drift: n/a until predictions are matched with actual demand (nothing records actuals yet)<br/>
                     • Prediction counts<br/>
                     • Status indicators
                   </Typography>
@@ -1005,7 +1005,7 @@ const Documentation: React.FC = () => {
                             </Typography>
                           </Box>
                         }
-                        secondary="Model health and performance metrics for all 6 models"
+                        secondary="Model health and performance metrics for the trained models"
                       />
                     </ListItem>
                   </List>
@@ -1073,7 +1073,7 @@ const Documentation: React.FC = () => {
                   <Typography variant="body2">
                     • AI-suggested reorder quantities<br/>
                     • Urgency levels (CRITICAL, HIGH, MEDIUM, LOW)<br/>
-                    • Confidence scores for each recommendation<br/>
+                    • Urgency score from days of stock left<br/>
                     • Estimated arrival dates<br/>
                     • Cost optimization suggestions
                   </Typography>
@@ -1438,7 +1438,7 @@ const Documentation: React.FC = () => {
                     <ListItem>
                       <ListItemText 
                         primary="Forecasting Agent" 
-                        secondary="6 tools for demand forecasting, reorder recommendations, model training, and analytics"
+                        secondary="6 tools for demand forecasting, reorder recommendations, model performance and analytics"
                       />
                     </ListItem>
                     <ListItem>

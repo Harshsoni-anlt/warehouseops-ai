@@ -192,13 +192,13 @@ async def start_training(request: TrainingRequest, background_tasks: BackgroundT
     if training_status["is_running"]:
         raise HTTPException(status_code=400, detail="Training is already in progress")
 
-    estimated_duration = "about a minute"
+    estimated_duration = "a few seconds"
     # Kick off the real (lightweight) training job in the background.
     background_tasks.add_task(run_training_script, None, request.training_type)
 
     return TrainingResponse(
         success=True,
-        message=f"{request.training_type.title()} training started",
+        message="Training started",
         training_id=f"training_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
         estimated_duration=estimated_duration,
     )

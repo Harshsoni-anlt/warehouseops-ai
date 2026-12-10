@@ -395,7 +395,7 @@ const ForecastingPage: React.FC = () => {
                   <TableCell>Recommended Order</TableCell>
                   <TableCell>Urgency</TableCell>
                   <TableCell>Reason</TableCell>
-                  <TableCell>Confidence</TableCell>
+                  <TableCell>Urgency score</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -1185,7 +1185,7 @@ const ForecastingPage: React.FC = () => {
                         <TableCell>{session.id}</TableCell>
                         <TableCell>
                           <Chip 
-                            label={session.type} 
+                            label={session.type === 'advanced' ? 'Four scikit-learn models' : session.type} 
                             size="small" 
                             color={session.type === 'advanced' ? 'primary' : 'default'}
                           />
@@ -1235,7 +1235,7 @@ const ForecastingPage: React.FC = () => {
         <DialogTitle>Schedule Training</DialogTitle>
         <DialogContent>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Schedule {trainingType} training for a specific time. The training will run automatically at the scheduled time.
+            Scheduling is not implemented yet: the request is accepted but no training runs. Use Start Training.
           </Typography>
           <TextField
             fullWidth
