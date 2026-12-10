@@ -135,7 +135,7 @@ const Documentation: React.FC = () => {
       step: 4,
       title: "Start the console",
       description: "In a second terminal",
-      code: "./run_frontend.sh   # → http://localhost:3000"
+      code: "./run_frontend.sh   # → http://localhost:3001"
     },
     {
       step: 5,
