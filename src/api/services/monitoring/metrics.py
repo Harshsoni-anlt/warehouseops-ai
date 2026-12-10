@@ -97,10 +97,6 @@ warehouse_inventory_movements_total = Counter(
     ["movement_type", "location"],
 )
 
-warehouse_pick_accuracy_percent = Gauge(
-    "warehouse_pick_accuracy_percent", "Pick accuracy percentage"
-)
-
 warehouse_compliance_checks_passed = Gauge(
     "warehouse_compliance_checks_passed", "Number of passed compliance checks"
 )
@@ -240,10 +236,6 @@ class MetricsCollector:
         warehouse_inventory_movements_total.labels(
             movement_type=movement_type, location=location
         ).inc()
-
-    def update_pick_accuracy(self, accuracy: float):
-        """Update pick accuracy percentage."""
-        warehouse_pick_accuracy_percent.set(accuracy)
 
     def update_compliance_checks(self, passed: int, failed: int, pending: int):
         """Update compliance check counts."""

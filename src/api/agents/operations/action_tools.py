@@ -151,11 +151,12 @@ class KPIMetrics:
     """KPI metrics for publishing."""
 
     timestamp: datetime
-    throughput: Dict[str, float]
+    throughput: Dict[str, Optional[float]]
     sla_metrics: Dict[str, Any]
-    utilization: Dict[str, float]
-    productivity: Dict[str, float]
-    quality_metrics: Dict[str, float]
+    utilization: Dict[str, Optional[float]]
+    productivity: Dict[str, Optional[float]]
+    quality_metrics: Dict[str, Optional[float]]
+    note: Optional[str] = None  # why a value is None
 
 
 class OperationsActionTools:
@@ -1231,14 +1232,24 @@ class OperationsActionTools:
         return "operator_001"
 
     async def _generate_current_kpis(self) -> KPIMetrics:
-        """Generate current KPI metrics."""
+        """Current KPI metrics.
+
+        The database records no order lines, deliveries, pick errors, rework
+        or labour hours, so these are not measured. Equipment assignments are
+        recorded, but this stub does not read them yet. Each value is None,
+        with the reason in `note`, never a stand-in number.
+        """
         return KPIMetrics(
             timestamp=datetime.now(),
-            throughput={"orders_per_hour": 45.2, "lines_per_hour": 120.5},
-            sla_metrics={"on_time_delivery": 0.95, "pick_accuracy": 0.98},
-            utilization={"equipment": 0.78, "labor": 0.82},
-            productivity={"picks_per_hour": 15.3, "moves_per_hour": 8.7},
-            quality_metrics={"error_rate": 0.02, "rework_rate": 0.01},
+            throughput={"orders_per_hour": None, "lines_per_hour": None},
+            sla_metrics={"on_time_delivery": None, "pick_accuracy": None},
+            utilization={"equipment": None, "labor": None},
+            productivity={"picks_per_hour": None, "moves_per_hour": None},
+            quality_metrics={"error_rate": None, "rework_rate": None},
+            note=(
+                "n/a: no order, delivery, pick-error or labour-hours data recorded; "
+                "equipment assignments are not read here yet"
+            ),
         )
 
     async def _publish_to_kafka(self, metrics: KPIMetrics) -> bool:

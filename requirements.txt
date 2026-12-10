@@ -35,7 +35,6 @@ redis>=5.0.0           # optional; in-memory fallback exists
 numpy>=1.24.0
 pandas>=1.2.4
 scikit-learn>=1.5.0
-xgboost>=1.6.0
 
 # --- Document processing ---
 Pillow>=10.3.0

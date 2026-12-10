@@ -147,10 +147,6 @@ class SampleMetricsGenerator:
                     location = random.choice(self.zones)
                     metrics_collector.record_inventory_movement(movement_type, location)
 
-                # Update pick accuracy (85-99%)
-                pick_accuracy = random.uniform(85.0, 99.0)
-                metrics_collector.update_pick_accuracy(pick_accuracy)
-
                 await asyncio.sleep(15)  # Update every 15 seconds
             except Exception as e:
                 logger.error(f"Error generating inventory metrics: {e}")

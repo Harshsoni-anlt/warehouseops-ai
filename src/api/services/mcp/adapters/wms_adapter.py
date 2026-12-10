@@ -963,16 +963,18 @@ class WMSAdapter(MCPAdapter):
     async def _get_warehouse_metrics(self, **kwargs) -> Dict[str, Any]:
         """Get warehouse metrics."""
         try:
-            # Implementation for getting metrics
+            # Not read from the WMS yet, so not measured: None, never a
+            # stand-in number.
             return {
                 "success": True,
                 "data": {
                     "metrics": {
-                        "throughput": 1500,
-                        "accuracy": 99.5,
-                        "cycle_time": 2.5,
-                        "utilization": 85.2,
+                        "throughput": None,
+                        "accuracy": None,
+                        "cycle_time": None,
+                        "utilization": None,
                     },
+                    "reason": "n/a: metrics are not read from the WMS yet",
                     "period": {
                         "from": kwargs.get("date_from"),
                         "to": kwargs.get("date_to"),
