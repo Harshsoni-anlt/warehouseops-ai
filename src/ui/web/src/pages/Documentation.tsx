@@ -862,15 +862,17 @@ const Documentation: React.FC = () => {
           <Typography variant="h6" gutterBottom>
             🤖 Machine Learning Models
           </Typography>
+          <Typography variant="body2" sx={{ mb: 2 }}>
+            Start Training on the Forecasting page fits these four scikit-learn models to the daily outbound
+            demand of each SKU and scores them on the last 20% of that history. The accuracy and MAPE shown
+            there come from that hold-out run.
+          </Typography>
           <Grid container spacing={2} sx={{ mb: 3 }}>
             <Grid item xs={12} md={6}>
               <Card variant="outlined">
                 <CardContent>
                   <Typography variant="h6" gutterBottom color="primary">
                     Random Forest
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 1 }}>
-                    <strong>Accuracy:</strong> 85% | <strong>MAPE:</strong> 12.5% | <strong>Status:</strong> HEALTHY
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
                     Ensemble method using multiple decision trees for robust predictions with excellent handling of non-linear relationships.
@@ -882,25 +884,7 @@ const Documentation: React.FC = () => {
               <Card variant="outlined">
                 <CardContent>
                   <Typography variant="h6" gutterBottom color="primary">
-                    XGBoost (GPU-Accelerated)
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 1 }}>
-                    <strong>Accuracy:</strong> 82% | <strong>MAPE:</strong> 15.8% | <strong>Status:</strong> HEALTHY
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Advanced gradient boosting with GPU acceleration using optional GPU acceleration for high-performance forecasting.
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <Card variant="outlined">
-                <CardContent>
-                  <Typography variant="h6" gutterBottom color="primary">
                     Gradient Boosting
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 1 }}>
-                    <strong>Accuracy:</strong> 78% | <strong>MAPE:</strong> 14.2% | <strong>Status:</strong> WARNING
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
                     Sequential ensemble method that builds models incrementally to minimize prediction errors.
@@ -914,9 +898,6 @@ const Documentation: React.FC = () => {
                   <Typography variant="h6" gutterBottom color="primary">
                     Linear Regression
                   </Typography>
-                  <Typography variant="body2" sx={{ mb: 1 }}>
-                    <strong>Accuracy:</strong> 72% | <strong>MAPE:</strong> 18.7% | <strong>Status:</strong> NEEDS_RETRAINING
-                  </Typography>
                   <Typography variant="body2" color="text.secondary">
                     Traditional linear model for baseline predictions and trend analysis in demand patterns.
                   </Typography>
@@ -929,26 +910,8 @@ const Documentation: React.FC = () => {
                   <Typography variant="h6" gutterBottom color="primary">
                     Ridge Regression
                   </Typography>
-                  <Typography variant="body2" sx={{ mb: 1 }}>
-                    <strong>Accuracy:</strong> 75% | <strong>MAPE:</strong> 16.3% | <strong>Status:</strong> WARNING
-                  </Typography>
                   <Typography variant="body2" color="text.secondary">
                     Regularized linear regression with L2 penalty to prevent overfitting and improve generalization.
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <Card variant="outlined">
-                <CardContent>
-                  <Typography variant="h6" gutterBottom color="primary">
-                    Support Vector Regression
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 1 }}>
-                    <strong>Accuracy:</strong> 70% | <strong>MAPE:</strong> 20.1% | <strong>Status:</strong> NEEDS_RETRAINING
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Kernel-based regression method effective for non-linear patterns and high-dimensional data.
                   </Typography>
                 </CardContent>
               </Card>

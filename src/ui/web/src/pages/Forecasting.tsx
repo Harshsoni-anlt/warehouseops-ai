@@ -254,21 +254,6 @@ const ForecastingPage: React.FC = () => {
         </IconButton>
       </Box>
 
-      {/* XGBoost Integration Summary */}
-      <Alert severity="success" sx={{ mb: 3 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-          <Typography variant="h6" sx={{ fontWeight: 'bold', mr: 1 }}>
-            🚀 XGBoost Integration Complete!
-          </Typography>
-          <Chip label="NEW" color="primary" size="small" />
-        </Box>
-        <Typography variant="body2">
-          Our demand forecasting system now includes <strong>XGBoost</strong> as part of our advanced ensemble model. 
-          XGBoost provides enhanced accuracy with hyperparameter optimization and is now actively generating predictions 
-          alongside Random Forest, Gradient Boosting, and other models.
-        </Typography>
-      </Alert>
-
       {/* Summary Cards */}
       <Grid container spacing={3} sx={{ mb: 3 }}>
         <Grid item xs={12} sm={6} md={3}>

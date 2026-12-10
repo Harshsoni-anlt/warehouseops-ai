@@ -43,32 +43,8 @@ training_status = {
     "logs": []
 }
 
-# Training history storage (in production, this would be a database)
-# Initialize with sample data - durations calculated from start/end times
-training_history = [
-    {
-        "id": "training_20241024_180909",
-        "type": "advanced",
-        "start_time": "2025-10-24T18:09:09.257000",
-        "end_time": "2025-10-24T18:11:19.015710",
-        "status": "completed",
-        "duration_minutes": 2,
-        "duration_seconds": 129,  # 2 minutes 9 seconds (exact: 129.75871)
-        "models_trained": 6,
-        "accuracy_improvement": 0.05
-    },
-    {
-        "id": "training_20241024_143022",
-        "type": "advanced",
-        "start_time": "2024-10-24T14:30:22",
-        "end_time": "2024-10-24T14:45:18",
-        "status": "completed",
-        "duration_minutes": 15,
-        "duration_seconds": 896,  # 14 minutes 56 seconds (exact: 896)
-        "models_trained": 6,
-        "accuracy_improvement": 0.05
-    }
-]
+# Training sessions run since the server started (in memory only).
+training_history = []
 
 class TrainingRequest(BaseModel):
     training_type: str = "advanced"  # basic, advanced
