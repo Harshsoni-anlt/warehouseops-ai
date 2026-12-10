@@ -163,10 +163,7 @@ const ChatInterfaceNew: React.FC = () => {
   
   // Update connections based on health status
   const connections = {
-    nim: true, // LLM inference - assume available if we're using it
     db: healthStatus?.ok || false,
-    milvus: true, // Milvus health could be checked separately
-    kafka: true, // Kafka health could be checked separately
   };
 
   // Recent tasks - get from actual API

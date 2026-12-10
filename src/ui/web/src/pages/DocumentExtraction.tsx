@@ -73,6 +73,7 @@ interface DocumentResults {
   confidence_scores: any;
   quality_score: number;
   routing_decision: string;
+  routing_reason?: string;
   processing_stages: string[];
   is_mock_data?: boolean;  // Indicates if results are mock/default data
   processing_summary?: {
@@ -168,6 +169,7 @@ const DocumentExtraction: React.FC = () => {
           vendor: d.vendor,
           document_date: d.document_date,
           summary: d.summary,
+          routing_reason: d.routing_reason,
           character_count: d.character_count,
           error_message: d.error_message,
         },
@@ -409,11 +411,11 @@ const DocumentExtraction: React.FC = () => {
                       filename: updatedDoc.filename || doc.filename || 'Unknown',
                       status: 'completed',
                       progress: 100,
-                      routingDecision: 'Auto-Approved',
                       // Preserve stages for display
                       stages: updatedDoc.stages || doc.stages || []
                     }];
                   });
+                  loadDocuments(); // the list carries the stored outcome and its reason
                 }, 0);
                 return null; // Remove from processing
               }
@@ -536,6 +538,7 @@ const DocumentExtraction: React.FC = () => {
         confidence_scores: {},
         quality_score: qualityScore || response.processing_summary?.quality_score || 0,
         routing_decision: routingDecision || 'unknown',
+        routing_reason: (response.routing_decision as any)?.routing_reason || undefined,
         processing_stages: response.extraction_results?.map((result: any) => result.stage) || [],
         is_mock_data: isMockData,  // Track if this is mock data
         processing_summary: response.processing_summary || {
@@ -947,7 +950,7 @@ const DocumentExtraction: React.FC = () => {
                 {isUploading ? 'Uploading...' : 'Click to Select Document'}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Supported formats: PDF, PNG, JPG, JPEG, TIFF, BMP
+                Accepted: PDF, PNG, JPG, JPEG, TIFF, BMP. Only PDFs with a text layer are read; images and scanned PDFs are flagged for review (no OCR).
               </Typography>
               <Typography variant="body2" color="text.secondary">
                 Maximum file size: 50MB
@@ -1189,6 +1192,12 @@ const DocumentExtraction: React.FC = () => {
               {data.summary && (
                 <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                   {data.summary}
+                </Typography>
+              )}
+
+              {data.routing_reason && (
+                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                  {data.routing_reason}
                 </Typography>
               )}
 
@@ -1743,6 +1752,13 @@ const DocumentExtraction: React.FC = () => {
                         />
                       </Typography>
                     </Grid>
+                    {documentResults.routing_reason && !documentResults.is_mock_data && (
+                      <Grid item xs={12}>
+                        <Typography variant="body2" sx={{ color: '#0F172A' }}>
+                          <strong>Why:</strong> {documentResults.routing_reason}
+                        </Typography>
+                      </Grid>
+                    )}
                   </Grid>
                 </CardContent>
               </Card>

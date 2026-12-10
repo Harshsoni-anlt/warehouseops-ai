@@ -17,8 +17,6 @@ import {
   AccordionSummary,
   AccordionDetails,
   Link,
-  Alert,
-  AlertTitle,
   Breadcrumbs,
 } from '@mui/material';
 import {
@@ -30,14 +28,12 @@ import {
   Storage as StorageIcon,
   Cloud as CloudIcon,
   BugReport as BugReportIcon,
-  Rocket as RocketIcon,
   School as SchoolIcon,
   GitHub as GitHubIcon,
   Article as ArticleIcon,
   Build as BuildIcon,
   Api as ApiIcon,
   ArrowBack as ArrowBackIcon,
-  CheckCircle as CheckIcon,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 
@@ -49,51 +45,10 @@ const MCPIntegrationGuide: React.FC = () => {
     setExpandedSection(isExpanded ? panel : false);
   };
 
-  const mcpPhases = [
-    {
-      phase: "Phase 1: Foundation",
-      status: "✅ Complete",
-      description: "Core MCP infrastructure and basic tool discovery",
-      components: [
-        "MCP Server Implementation",
-        "MCP Client Implementation", 
-        "MCP-Enabled Base Classes",
-        "ERP Adapter Migration",
-        "Comprehensive Testing Framework",
-        "Complete Documentation"
-      ]
-    },
-    {
-      phase: "Phase 2: Agent Integration", 
-      status: "✅ Complete",
-      description: "Dynamic tool discovery and agent integration",
-      components: [
-        "Dynamic Tool Discovery",
-        "MCP-Enabled Agents",
-        "Dynamic Tool Binding",
-        "MCP-Based Routing",
-        "Tool Validation"
-      ]
-    },
-    {
-      phase: "Phase 3: Full Migration",
-      status: "✅ Complete", 
-      description: "Complete adapter migration and production deployment",
-      components: [
-        "Complete Adapter Migration",
-        "Service Discovery & Registry",
-        "MCP Monitoring & Management",
-        "End-to-End Testing",
-        "Deployment Configurations",
-        "Security Integration"
-      ]
-    }
-  ];
-
   const mcpComponents = [
     {
       name: "MCP Server",
-      description: "Tool registration, discovery, and execution with full protocol compliance",
+      description: "Tool registration, discovery, and execution",
       features: ["Tool Registration", "Protocol Compliance", "Error Handling", "Health Monitoring"],
       status: "In code, not wired in"
     },
@@ -133,25 +88,23 @@ const MCPIntegrationGuide: React.FC = () => {
     {
       category: "Tool Discovery",
       endpoints: [
-        { method: "GET", path: "/api/v1/mcp/tools", description: "Discover available tools across all adapters" },
-        { method: "GET", path: "/api/v1/mcp/tools/{adapter_id}", description: "Get tools for specific adapter" },
-        { method: "POST", path: "/api/v1/mcp/tools/register", description: "Register new tool with MCP server" }
+        { method: "GET", path: "/api/v1/mcp/tools", description: "List the tools discovered from the registered adapters" },
+        { method: "POST", path: "/api/v1/mcp/tools/search", description: "Search tools by query" },
+        { method: "POST", path: "/api/v1/mcp/discovery/refresh", description: "Run discovery again" }
       ]
     },
     {
       category: "Tool Execution",
       endpoints: [
-        { method: "POST", path: "/api/v1/mcp/execute", description: "Execute MCP tool with parameters" },
-        { method: "POST", path: "/api/v1/mcp/execute/batch", description: "Execute multiple tools in batch" },
-        { method: "GET", path: "/api/v1/mcp/execute/{execution_id}", description: "Get execution status and results" }
+        { method: "POST", path: "/api/v1/mcp/tools/execute", description: "Execute one tool with parameters" },
+        { method: "POST", path: "/api/v1/mcp/test-workflow", description: "Run a message through the agent workflow" }
       ]
     },
     {
-      category: "Service Management",
+      category: "Status",
       endpoints: [
-        { method: "GET", path: "/api/v1/mcp/status", description: "Get MCP system status and health" },
-        { method: "GET", path: "/api/v1/mcp/adapters", description: "List all registered adapters" },
-        { method: "POST", path: "/api/v1/mcp/adapters/register", description: "Register new MCP adapter" }
+        { method: "GET", path: "/api/v1/mcp/status", description: "Tool discovery status" },
+        { method: "GET", path: "/api/v1/mcp/agents", description: "Agents and their adapter state" }
       ]
     }
   ];
@@ -172,26 +125,16 @@ const MCPIntegrationGuide: React.FC = () => {
           MCP Integration Guide
         </Typography>
         <Typography variant="h5" component="h2" gutterBottom color="text.secondary">
-          Complete Model Context Protocol Framework Documentation
+          MCP-style tool adapters in this app
         </Typography>
         <Typography variant="body1" sx={{ mb: 2 }}>
-          Comprehensive guide to the Model Context Protocol (MCP) implementation in the WarehouseOps AI. 
-          This framework enables seamless communication between AI agents and external systems through dynamic tool discovery and execution.
+          In the WarehouseOps AI, agents find their tools through a discovery service and run them in-process.
+          Nothing in the app speaks the MCP wire protocol: the MCP server and client classes are in the code but are never created.
         </Typography>
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 3 }}>
-          <Chip label="Phase 3 Complete" color="success" />
           <Chip label="Dynamic Tool Discovery" color="primary" />
-          <Chip label="Multi-Server Communication" color="secondary" />
-          <Chip label="Advanced Routing" color="info" />
         </Box>
       </Box>
-
-      {/* Status Alert */}
-      <Alert severity="success" sx={{ mb: 4 }}>
-        <AlertTitle>🎉 MCP Framework Complete</AlertTitle>
-        The Model Context Protocol integration has been successfully completed across all 3 phases. 
-        The system now provides dynamic tool discovery, intelligent execution, and comprehensive monitoring capabilities.
-      </Alert>
 
       {/* Overview */}
       <Accordion expanded={expandedSection === 'overview'} onChange={handleChange('overview')}>
@@ -240,52 +183,6 @@ const MCPIntegrationGuide: React.FC = () => {
                     <Chip 
                       label={component.status} 
                       color={component.status.includes('✅') ? 'success' : 'warning'}
-                      size="small"
-                    />
-                  </CardContent>
-                </Card>
-              </Grid>
-            ))}
-          </Grid>
-        </AccordionDetails>
-      </Accordion>
-
-      {/* Implementation Phases */}
-      <Accordion expanded={expandedSection === 'phases'} onChange={handleChange('phases')}>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <RocketIcon color="primary" />
-            Implementation Phases
-          </Typography>
-        </AccordionSummary>
-        <AccordionDetails>
-          <Grid container spacing={3}>
-            {mcpPhases.map((phase, index) => (
-              <Grid item xs={12} md={4} key={index}>
-                <Card variant="outlined" sx={{ height: '100%' }}>
-                  <CardContent>
-                    <Typography variant="h6" gutterBottom>
-                      {phase.phase}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                      {phase.description}
-                    </Typography>
-                    <Box sx={{ mb: 2 }}>
-                      <Typography variant="subtitle2" gutterBottom>Components:</Typography>
-                      <List dense>
-                        {phase.components.map((component, compIndex) => (
-                          <ListItem key={compIndex} sx={{ py: 0 }}>
-                            <ListItemIcon>
-                              <CheckIcon fontSize="small" />
-                            </ListItemIcon>
-                            <ListItemText primary={component} primaryTypographyProps={{ variant: 'body2' }} />
-                          </ListItem>
-                        ))}
-                      </List>
-                    </Box>
-                    <Chip 
-                      label={phase.status} 
-                      color={phase.status.includes('✅') ? 'success' : 'warning'}
                       size="small"
                     />
                   </CardContent>
@@ -387,26 +284,18 @@ GET /api/v1/mcp/tools
                     Tool Execution
                   </Typography>
                   <Paper sx={{ p: 2, bgcolor: 'grey.100', fontFamily: 'monospace', fontSize: '0.875rem', mb: 2 }}>
-{`# Execute a tool
-POST /api/v1/mcp/execute
+{`# Execute a tool: tool_id is a query parameter, the JSON body holds its parameters
+POST /api/v1/mcp/tools/execute?tool_id=<an id from GET /api/v1/mcp/tools>
 {
-  "tool_name": "check_stock",
-  "adapter": "equipment_asset_tools",
-  "parameters": {
-    "sku": "ABC123",
-    "site": "warehouse_1"
-  }
+  "sku": "ABC123"
 }
 
 # Response
 {
-  "execution_id": "exec_123",
-  "status": "completed",
-  "result": {
-    "sku": "ABC123",
-    "on_hand": 150,
-    "available": 120
-  }
+  "tool_id": "<the id>",
+  "parameters": { "sku": "ABC123" },
+  "result": { ... },
+  "status": "success"
 }`}
                   </Paper>
                 </CardContent>

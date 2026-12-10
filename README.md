@@ -63,7 +63,7 @@ Then **upload your own CSV** and it answers from your rows, added to the sample 
 | **Bring your own data** | Upload a CSV of inventory, stock movements or equipment. Your rows are added to the sample data, or replace it for that dataset if you switch that on. |
 | **Read documents** | Drop in an invoice or a filing — text extraction plus an LLM pulls vendor, dates, totals and line items into a table. |
 | **Forecast demand** | Train scikit-learn models on movement history, compare MAPE across model types, get reorder recommendations. |
-| **Tools over MCP** | 19 agent actions exposed as discoverable Model Context Protocol tools, with a dashboard to search and execute them. |
+| **MCP-style tools** | 19 agent actions exposed as discoverable MCP-style tools, run in-process (nothing speaks the MCP wire protocol), with a dashboard to search and execute them. |
 
 ## What I changed
 
@@ -119,7 +119,7 @@ Enterprise "agentic operations" demos usually assume a GPU cluster, a managed ve
 | Vector store | Managed vector DB server | **ChromaDB** (local, persistent) |
 | Relational data | PostgreSQL / TimescaleDB | **SQLite** (single file, auto-seeded) |
 | Forecasting | GPU training cluster | **scikit-learn** on CPU |
-| Orchestration | Same | **LangGraph** planner + **MCP** tool routing |
+| Orchestration | Same | **LangGraph** planner + MCP-style tool discovery |
 | Guardrails | Same | **NeMo Guardrails** (open source) |
 
 Every backend was swapped behind a stable interface, so the multi-agent design, tool routing, guardrails and web console are unchanged — only the infrastructure got cheaper.
@@ -132,7 +132,7 @@ Every backend was swapped behind a stable interface, so the multi-agent design, 
                              LangGraph planner
                                      │
                      ┌───────────────┼───────────────┐
-             MCP tool routing + NeMo Guardrails + memory
+         MCP-style tool discovery + NeMo Guardrails + memory
                                      │
    ┌──────────┬──────────┬──────────┬──────────┬──────────┐
  Inventory  Equipment   Safety   Forecasting  Document   … agents
@@ -257,8 +257,8 @@ These counts can be checked:
 |---|---|---|
 | 54 tests in all | `pytest --collect-only -q` | a count per test file: 3 + 29 + 8 + 1 + 3 + 1 + 1 + 6 + 2 |
 | 29 routing regression tests | `pytest --collect-only -q tests/test_intent_routing.py` | `tests/test_intent_routing.py: 29` |
-| 19 tools over MCP | `pytest tests/test_mcp_tool_count.py -s` | the 19 names, by adapter |
-| A PDF with no text, or with no fields found, is flagged for review | `pytest tests/test_scanned_pdf.py` | one test: the function the upload route schedules, run on a PDF with no text and on a PDF whose LLM call fails, with no key |
+| 19 MCP-style tools | `pytest tests/test_mcp_tool_count.py -s` | the 19 names, by adapter |
+| A PDF with no text, or with no fields found, is flagged for review, and a PDF with no text says why | `pytest tests/test_scanned_pdf.py` | one test: the function the upload route schedules, run on a PDF with no text (the stored result, the document list and the document agent's status answer must give the reason) and on the synthetic sample invoice with its LLM call failing, with no key |
 | The demo's MAPE is the Train button's hold-out MAPE | `pytest tests/test_demo_mape.py` | three tests: seeded scores match a Train run on the same rows, nothing is shown before training, the forecast repeats |
 | Four unwired stubs no longer hard-code pick accuracy, pick and pack rates or KPI figures, the metrics endpoint serves no value for a gauge that nothing sets, and the MCP Tools page shows no status or tool count that nothing computed | `pytest tests/test_no_made_up_kpis.py` | three tests: the 20 figures those stubs hard-coded (98.5%, 99.5%, 0.98 and others) are None, and the legacy operations agent's fallback answer and model context show n/a with the reason. `GET /api/v1/metrics` serves no `warehouse_` sample. With one empty adapter registered and discovery stopped, `GET /api/v1/mcp/agents` reports an adapter for that agent only and a tool for none, and `GET /api/v1/mcp/status` reports no running service. The Documentation page quotes none of the five speed-up and latency figures it carried over from upstream, nor its old tool and agent counts, nor the old forecasting and vision-model rows, no console page calls the app production-ready, and it does not say `USE_NEMO_GUARDRAILS_SDK` enables the SDK while the SDK falls back. Headcounts in two of the stubs are still fixed. |
 
@@ -291,7 +291,7 @@ docs/               troubleshooting, roadmap
 
 Stated plainly, because a demo that hides these isn't worth much:
 
-- **Scanned/image-only PDFs won't extract.** There's no OCR in this build. The app flags the file for review and scores it 1.0 instead of reporting a success.
+- **Scanned/image-only PDFs won't extract.** There's no OCR in this build. The app flags the file for review, scores it 1.0 and says why: the PDF has no text layer. `data/sample/test_documents/test_invoice.pdf` is a blank one-page PDF with no text layer, which shows the no-text reason. Next to it, `SYNTHETIC_invoice_text_layer.pdf` is a made-up invoice with a text layer, written by `scripts/tools/make_synthetic_invoice.py`. With a Groq key or a local Ollama model the LLM pulls its fields; with neither, the result says the text was read but no fields were identified.
 - **SQLite is single-writer.** Fine for a laptop, wrong for concurrent production load.
 - **The forecast is a heuristic.** It is the average of the last 30 days that had outbound demand, times 1.2 if the latest day is in June to August or 0.8 if it is a weekend, flat across the horizon. The interval is ±1.96 standard deviations of those 30 days.
 - **The MAPE shown is for the four scikit-learn models, not that forecast.** It is hold-out MAPE on the last 20% of each SKU's history, computed by the code the Train button runs. On a fresh install that history is synthetic data from a fixed random seed: seeding again on the same day gives the same numbers; another day can give different ones.

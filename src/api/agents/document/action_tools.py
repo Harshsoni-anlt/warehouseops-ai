@@ -906,6 +906,7 @@ class DocumentActionTools:
                 "processing_stages": extraction_data.get("stages", []),
                 "quality_score": extraction_data.get("quality_score"),
                 "routing_decision": extraction_data.get("routing_decision"),
+                "is_mock": extraction_data.get("is_mock", False),
             }
 
         except Exception as e:
@@ -1522,20 +1523,7 @@ class DocumentActionTools:
                     if "llm_processing" in results and results["llm_processing"]:
                         llm_data = results["llm_processing"]
                         structured_data = llm_data.get("structured_data", {})
-                        
-                        # If extracted_fields is empty, try to parse from OCR text
-                        if not structured_data.get("extracted_fields") and ocr_data.get("text"):
-                            logger.info("LLM returned empty extracted_fields, attempting fallback parsing from OCR text")
-                            from src.api.agents.document.processing.small_llm_processor import SmallLLMProcessor
-                            llm_processor = SmallLLMProcessor()
-                            parsed_fields = await llm_processor._parse_fields_from_text(
-                                ocr_data.get("text", ""),
-                                structured_data.get("document_type", "invoice")
-                            )
-                            if parsed_fields:
-                                structured_data["extracted_fields"] = parsed_fields
-                                logger.info(f"Fallback parsing extracted {len(parsed_fields)} fields from OCR text")
-                        
+
                         extraction_results.append(
                             ExtractionResult(
                                 stage="llm_processing",
@@ -1720,7 +1708,7 @@ class DocumentActionTools:
             logger.error(
                 f"Failed to get extraction data for {document_id}: {e}", exc_info=True
             )
-            return self._get_mock_extraction_data()
+            return {**self._get_mock_extraction_data(), "is_mock": True}
 
     async def _process_document_locally(self, document_id: str) -> Dict[str, Any]:
         """Process document locally using the local processor."""

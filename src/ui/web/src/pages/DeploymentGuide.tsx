@@ -17,8 +17,6 @@ import {
   AccordionSummary,
   AccordionDetails,
   Link,
-  Alert,
-  AlertTitle,
   Breadcrumbs,
   Stepper,
   Step,
@@ -32,7 +30,6 @@ import {
   Security as SecurityIcon,
   Speed as SpeedIcon,
   Storage as StorageIcon,
-  Cloud as CloudIcon,
   BugReport as BugReportIcon,
   Rocket as RocketIcon,
   School as SchoolIcon,
@@ -40,10 +37,8 @@ import {
   Article as ArticleIcon,
   Build as BuildIcon,
   Api as ApiIcon,
-  Dashboard as DashboardIcon,
   ArrowBack as ArrowBackIcon,
   CheckCircle as CheckCircleIcon,
-  Storage as DockerIcon,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 
@@ -55,144 +50,54 @@ const DeploymentGuide: React.FC = () => {
     setExpandedSection(isExpanded ? panel : false);
   };
 
-  const deploymentEnvironments = [
-    {
-      name: "Development",
-      description: "Local development environment",
-      requirements: {
-        cpu: "2 cores",
-        ram: "4GB",
-        storage: "20GB SSD",
-        network: "100 Mbps"
-      },
-      services: ["PostgreSQL", "Redis", "ChromaDB", "LLM inference"],
-      status: "✅ Ready"
-    },
-    {
-      name: "Staging",
-      description: "Pre-production testing environment",
-      requirements: {
-        cpu: "4 cores",
-        ram: "8GB",
-        storage: "50GB SSD",
-        network: "1 Gbps"
-      },
-      services: ["PostgreSQL", "Redis", "ChromaDB", "LLM inference", "Prometheus", "Grafana"],
-      status: "✅ Ready"
-    },
-    {
-      name: "Production",
-      description: "Production environment with high availability",
-      requirements: {
-        cpu: "8+ cores",
-        ram: "16GB+",
-        storage: "100GB+ SSD",
-        network: "10 Gbps"
-      },
-      services: ["PostgreSQL Cluster", "Redis Cluster", "ChromaDB Cluster", "LLM inference", "Full Monitoring Stack", "Load Balancer"],
-      status: "🔄 In Progress"
-    }
-  ];
-
   const deploymentMethods = [
     {
-      name: "Docker Compose",
-      description: "Simple containerized deployment for development and small production",
-      pros: ["Easy setup", "Single command deployment", "Good for development"],
-      cons: ["Single node only", "Limited scalability", "No high availability"],
+      name: "run.sh and run_frontend.sh",
+      description: "One machine. run.sh creates a virtual environment, installs the Python dependencies, creates and seeds the local SQLite database on first run, and starts the API on port 8000. run_frontend.sh starts the console on port 3001.",
+      pros: ["Two commands", "No Docker needed", "SQLite and ChromaDB run in-process"],
+      cons: ["Single node only", "SQLite is not built for concurrent load"],
       commands: [
-        "docker compose up -d",
-        "docker compose logs -f",
-        "docker compose down"
-      ],
-      status: "✅ Available"
+        "./run.sh",
+        "./run_frontend.sh"
+      ]
     },
   ];
 
   const deploymentSteps = [
     {
       label: "Prerequisites",
-      description: "Install required software and dependencies",
+      description: "Install required software",
       content: [
-        "Install Docker and Docker Compose",
+        "Python 3.10 or newer, and Node 20 for the console",
         "No GPU needed: embeddings and ChromaDB run on CPU",
-        "Configure  API keys"
+        "A Groq API key, or a local Ollama model"
       ]
     },
     {
-      label: "Configuration",
-      description: "Configure environment variables and settings",
+      label: "Backend",
+      description: "./run.sh",
       content: [
-        "Copy .env.example to .env",
-        "Set database credentials",
-        "Configure  API keys",
-        "Set up monitoring endpoints",
-        "Configure security settings"
+        "Creates .venv and installs the Python dependencies on the first run",
+        "Creates .env from .env.example if there is none; put the key or the Ollama settings there",
+        "Creates and seeds data/warehouse.db on the first run",
+        "Starts the API on http://localhost:8000"
       ]
     },
     {
-      label: "Database Setup",
-      description: "Initialize databases and run migrations",
+      label: "Console",
+      description: "./run_frontend.sh",
       content: [
-        "Start SQLite",
-        "Run database migrations",
-        "Initialize ChromaDB collections",
-        "Set up Redis configuration",
-        "Verify database connections"
-      ]
-    },
-    {
-      label: "Service Deployment",
-      description: "Deploy application services",
-      content: [
-        "Deploy core services (API, agents)",
-        "Deploy MCP framework",
-        "Deploy monitoring stack",
-        "Deploy frontend application",
-        "Verify all services are running"
+        "Installs the npm dependencies on the first run",
+        "Starts the console on http://localhost:3001"
       ]
     },
     {
       label: "Health Checks",
-      description: "Verify deployment and run health checks",
+      description: "Check that it is up",
       content: [
-        "Check API health endpoints",
-        "Verify agent functionality",
-        "Test MCP tool discovery",
-        "Check monitoring dashboards",
-        "Run integration tests"
+        "curl http://localhost:8000/api/v1/health",
+        "Open http://localhost:8000/docs for the route list"
       ]
-    }
-  ];
-
-  const monitoringSetup = [
-    {
-      service: "Prometheus",
-      description: "Metrics collection and storage",
-      port: 9090,
-      config: "monitoring/prometheus/prometheus.yml",
-      status: "✅ Configured"
-    },
-    {
-      service: "Grafana",
-      description: "Visualization and dashboards",
-      port: 3000,
-      config: "monitoring/grafana/dashboards/",
-      status: "✅ Configured"
-    },
-    {
-      service: "Alertmanager",
-      description: "Alert routing and notifications",
-      port: 9093,
-      config: "monitoring/alertmanager/alertmanager.yml",
-      status: "✅ Configured"
-    },
-    {
-      service: "Node Exporter",
-      description: "System metrics collection",
-      port: 9100,
-      config: "Built-in",
-      status: "✅ Configured"
     }
   ];
 
@@ -212,82 +117,15 @@ const DeploymentGuide: React.FC = () => {
           Deployment Guide
         </Typography>
         <Typography variant="h5" component="h2" gutterBottom color="text.secondary">
-          Production Deployment Instructions
+          Running it on one machine
         </Typography>
         <Typography variant="body1" sx={{ mb: 2 }}>
-          Comprehensive guide for deploying the WarehouseOps AI across different environments. 
-          This guide covers Docker Compose deployment with monitoring and security configurations.
+          How to run the WarehouseOps AI on one machine, with the security settings to check first.
         </Typography>
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 3 }}>
-          <Chip label="Docker" color="primary" />
-          <Chip label="Monitoring" color="warning" />
+          <Chip label="One machine" color="primary" />
         </Box>
       </Box>
-
-      {/* Status Alert */}
-      <Alert severity="info" sx={{ mb: 4 }}>
-        <AlertTitle>🚀 Multiple Deployment Options</AlertTitle>
-        The system supports multiple deployment methods from simple Docker Compose for development 
-        for production environments.
-      </Alert>
-
-      {/* Deployment Environments */}
-      <Accordion expanded={expandedSection === 'environments'} onChange={handleChange('environments')}>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <CloudIcon color="primary" />
-            Deployment Environments
-          </Typography>
-        </AccordionSummary>
-        <AccordionDetails>
-          <Grid container spacing={3}>
-            {deploymentEnvironments.map((env, index) => (
-              <Grid item xs={12} md={4} key={index}>
-                <Card variant="outlined" sx={{ height: '100%' }}>
-                  <CardContent>
-                    <Typography variant="h6" gutterBottom>
-                      {env.name}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                      {env.description}
-                    </Typography>
-                    <Box sx={{ mb: 2 }}>
-                      <Typography variant="subtitle2" gutterBottom>Requirements:</Typography>
-                      <List dense>
-                        <ListItem sx={{ py: 0 }}>
-                          <ListItemText primary={`CPU: ${env.requirements.cpu}`} primaryTypographyProps={{ variant: 'body2' }} />
-                        </ListItem>
-                        <ListItem sx={{ py: 0 }}>
-                          <ListItemText primary={`RAM: ${env.requirements.ram}`} primaryTypographyProps={{ variant: 'body2' }} />
-                        </ListItem>
-                        <ListItem sx={{ py: 0 }}>
-                          <ListItemText primary={`Storage: ${env.requirements.storage}`} primaryTypographyProps={{ variant: 'body2' }} />
-                        </ListItem>
-                        <ListItem sx={{ py: 0 }}>
-                          <ListItemText primary={`Network: ${env.requirements.network}`} primaryTypographyProps={{ variant: 'body2' }} />
-                        </ListItem>
-                      </List>
-                    </Box>
-                    <Box sx={{ mb: 2 }}>
-                      <Typography variant="subtitle2" gutterBottom>Services:</Typography>
-                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                        {env.services.map((service, serviceIndex) => (
-                          <Chip key={serviceIndex} label={service} size="small" variant="outlined" />
-                        ))}
-                      </Box>
-                    </Box>
-                    <Chip 
-                      label={env.status} 
-                      color={env.status.includes('✅') ? 'success' : 'warning'}
-                      size="small"
-                    />
-                  </CardContent>
-                </Card>
-              </Grid>
-            ))}
-          </Grid>
-        </AccordionDetails>
-      </Accordion>
 
       {/* Deployment Methods */}
       <Accordion expanded={expandedSection === 'methods'} onChange={handleChange('methods')}>
@@ -330,11 +168,6 @@ const DeploymentGuide: React.FC = () => {
                         </Paper>
                       ))}
                     </Box>
-                    <Chip 
-                      label={method.status} 
-                      color={method.status.includes('✅') ? 'success' : 'warning'}
-                      size="small"
-                    />
                   </CardContent>
                 </Card>
               </Grid>
@@ -377,53 +210,6 @@ const DeploymentGuide: React.FC = () => {
         </AccordionDetails>
       </Accordion>
 
-      {/* Monitoring Setup */}
-      <Accordion expanded={expandedSection === 'monitoring'} onChange={handleChange('monitoring')}>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <DashboardIcon color="primary" />
-            Monitoring Setup
-          </Typography>
-        </AccordionSummary>
-        <AccordionDetails>
-          <Grid container spacing={3}>
-            {monitoringSetup.map((service, index) => (
-              <Grid item xs={12} md={6} key={index}>
-                <Card variant="outlined">
-                  <CardContent>
-                    <Typography variant="h6" gutterBottom>
-                      {service.service}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                      {service.description}
-                    </Typography>
-                    <List dense>
-                      <ListItem sx={{ py: 0 }}>
-                        <ListItemText 
-                          primary={`Port: ${service.port}`} 
-                          primaryTypographyProps={{ variant: 'body2' }}
-                        />
-                      </ListItem>
-                      <ListItem sx={{ py: 0 }}>
-                        <ListItemText 
-                          primary={`Config: ${service.config}`} 
-                          primaryTypographyProps={{ variant: 'body2' }}
-                        />
-                      </ListItem>
-                    </List>
-                    <Chip 
-                      label={service.status} 
-                      color={service.status.includes('✅') ? 'success' : 'warning'}
-                      size="small"
-                    />
-                  </CardContent>
-                </Card>
-              </Grid>
-            ))}
-          </Grid>
-        </AccordionDetails>
-      </Accordion>
-
       {/* Security Configuration */}
       <Accordion expanded={expandedSection === 'security'} onChange={handleChange('security')}>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -445,12 +231,6 @@ const DeploymentGuide: React.FC = () => {
                       <ListItemText 
                         primary="JWT Token Configuration" 
                         secondary="Set secure JWT secret and expiration times"
-                      />
-                    </ListItem>
-                    <ListItem>
-                      <ListItemText 
-                        primary="OAuth2 Integration" 
-                        secondary="Configure OAuth2 providers for SSO"
                       />
                     </ListItem>
                     <ListItem>
@@ -497,7 +277,7 @@ const DeploymentGuide: React.FC = () => {
                     <ListItem>
                       <ListItemText 
                         primary="Secrets Management" 
-                        secondary="Use Docker secrets or external secret management"
+                        secondary="Keep keys in .env, which git ignores; never commit them"
                       />
                     </ListItem>
                   </List>
@@ -528,7 +308,7 @@ const DeploymentGuide: React.FC = () => {
                     <ListItem>
                       <ListItemText 
                         primary="Database Connection Failed" 
-                        secondary="Check PostgreSQL credentials and network connectivity"
+                        secondary="Check that data/warehouse.db exists; ./run.sh creates it on the first run"
                       />
                     </ListItem>
                     <ListItem>
@@ -563,25 +343,25 @@ const DeploymentGuide: React.FC = () => {
                     <ListItem>
                       <ListItemText 
                         primary="Check Service Status" 
-                        secondary="docker compose ps or kubectl get pods"
+                        secondary="lsof -iTCP:8000 -sTCP:LISTEN"
                       />
                     </ListItem>
                     <ListItem>
                       <ListItemText 
                         primary="View Logs" 
-                        secondary="docker compose logs -f or kubectl logs -f"
+                        secondary="The terminal running ./run.sh prints the API log"
                       />
                     </ListItem>
                     <ListItem>
                       <ListItemText 
                         primary="Health Check" 
-                        secondary="curl http://localhost:8002/api/v1/health"
+                        secondary="curl http://localhost:8000/api/v1/health"
                       />
                     </ListItem>
                     <ListItem>
                       <ListItemText 
                         primary="Database Check" 
-                        secondary="psql -h localhost -p 5435 -U warehouse_user"
+                        secondary="sqlite3 data/warehouse.db '.tables'"
                       />
                     </ListItem>
                   </List>

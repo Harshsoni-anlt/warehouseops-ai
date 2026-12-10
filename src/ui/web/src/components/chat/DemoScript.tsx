@@ -128,7 +128,7 @@ const DemoScript: React.FC<DemoScriptProps> = ({ onScenarioSelect }) => {
         },
         {
           label: 'Evidence Panel',
-          description: 'Policy spans + telemetry rows (Timescale)',
+          description: 'Policy spans + telemetry rows (SQLite)',
           expected: 'Evidence with source links',
         },
         {

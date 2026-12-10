@@ -5,7 +5,7 @@ interface TopBarProps {
   warehouse: string;
   role: string;
   environment: string;
-  connections: { nim: boolean; db: boolean; milvus: boolean; kafka: boolean };
+  connections: { db: boolean };
   onWarehouseChange: (warehouse: string) => void;
   onRoleChange: (role: string) => void;
   onEnvironmentChange: (env: string) => void;
@@ -22,10 +22,10 @@ interface TopBarProps {
 const TopBar: React.FC<TopBarProps> = ({
   warehouse, role, connections, onWarehouseChange, onRoleChange,
 }) => {
+  // Only what /health/simple checks. The LLM and the vector store are not
+  // probed from here, so they get no light.
   const services = [
-    { key: 'LLM', ok: connections.nim },
     { key: 'Database', ok: connections.db },
-    { key: 'Vector store', ok: connections.milvus },
   ];
   const allOk = services.every(s => s.ok);
 
@@ -85,7 +85,7 @@ const TopBar: React.FC<TopBarProps> = ({
             ))}
           </Stack>
           <Typography sx={{ fontSize: '0.6875rem', fontWeight: 600, color: allOk ? 'primary.dark' : 'text.secondary' }}>
-            {allOk ? 'All systems live' : 'Degraded'}
+            {allOk ? 'API and database up' : 'Degraded'}
           </Typography>
         </Stack>
       </Tooltip>

@@ -155,31 +155,31 @@ const Documentation: React.FC = () => {
     {
       name: "LLM inference Integration",
       description: "Groq Llama 3.3 70B + local MiniLM embeddings",
-      status: "✅ Fully Operational",
+      status: "Needs a Groq key or a local Ollama model",
       icon: <CloudIcon />
     },
     {
       name: "MCP Framework",
-      description: "Model Context Protocol with dynamic tool discovery and execution",
+      description: "MCP-style tool adapters with dynamic discovery and in-process execution",
       status: "✅ Implemented",
       icon: <BuildIcon />
     },
     {
       name: "Chat Interface",
-      description: "Optimized with caching, deduplication, semantic routing, and performance monitoring",
-      status: "✅ Fully Optimized (Dec 2024)",
+      description: "Query caching, deduplication of concurrent requests, semantic routing, and performance stats",
+      status: "✅ Implemented",
       icon: <SpeedIcon />
     },
     {
       name: "Parameter Validation",
-      description: "Comprehensive validation with business rules and warnings",
+      description: "Parameter checks with business rules in the equipment and forecasting tools",
       status: "✅ Implemented",
       icon: <SecurityIcon />
     },
     {
       name: "Hybrid RAG System",
-      description: "SQLite + ChromaDB vector search",
-      status: "✅ Optimized",
+      description: "SQLite queries. The hybrid retriever's ChromaDB step is a placeholder that returns no results.",
+      status: "Vector search not wired in",
       icon: <StorageIcon />
     },
     {
@@ -600,8 +600,7 @@ const Documentation: React.FC = () => {
                 • Pattern-based matching; the SDK path currently falls back to it<br/>
                 • 88 protection patterns across 5 categories<br/>
                 • Real-time input/output validation<br/>
-                • Automatic fallback on errors<br/>
-                • Comprehensive monitoring and metrics
+                • Automatic fallback on errors
               </Typography>
             </Alert>
           </Box>
@@ -1119,26 +1118,26 @@ const Documentation: React.FC = () => {
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
               This WarehouseOps AI is an implementation of an AI Blueprint reference architecture. 
-              We've successfully built a multi-agent system with comprehensive tooling, advanced reasoning capabilities, and enterprise-grade security.
+              It is a multi-agent system with tools for each agent, a reasoning engine, and JWT login.
             </Typography>
             <Alert severity="success" sx={{ mb: 3 }}>
-              <AlertTitle>✅ What's Complete</AlertTitle>
+              <AlertTitle>What is in the code</AlertTitle>
               <Typography variant="body2">
-                • Multi-agent orchestration with LangGraph + MCP integration<br/>
+                • Multi-agent orchestration with LangGraph and MCP-style tool adapters<br/>
                 • <strong>Specialized Agents:</strong> Inventory, Equipment, Operations, Safety, Forecasting, Document<br/>
                 • <strong>Action tools</strong> across all agents<br/>
                 • LLM inference through Groq (Llama 3.3 70B) or a local Ollama model, with local MiniLM embeddings<br/>
                 • <strong>Document Processing:</strong> pdfplumber text extraction and one LLM call; no OCR<br/>
                 • <strong>Demand Forecasting:</strong> a 30-day heuristic forecast; four scikit-learn models scored on hold-out MAPE<br/>
-                • <strong>NeMo Guardrails:</strong> Content safety and compliance protection<br/>
+                • <strong>Guardrails:</strong> pattern-based checks on inputs and responses (the NeMo SDK path falls back to them)<br/>
                 • Advanced reasoning engine with 5 reasoning types<br/>
-                • Hybrid RAG system with SQLite + ChromaDB<br/>
+                • Retrieval from SQLite; ChromaDB vector search is in the code but the agents' retriever does not call it<br/>
                 • Equipment telemetry read from the database<br/>
-                • Automated reorder recommendations with AI-powered insights<br/>
-                • <strong>Chat System Optimizations (Dec 2024):</strong> Query caching, request deduplication, semantic routing, parallel tool execution, performance monitoring<br/>
-                • Complete security stack with JWT authentication + RBAC (5 user roles)<br/>
-                • Comprehensive monitoring with Prometheus/Grafana<br/>
-                • React frontend with Material-UI, message pagination, and real-time interfaces
+                • Reorder recommendations<br/>
+                • <strong>Chat system:</strong> Query caching, request deduplication, semantic routing, parallel tool execution, performance monitoring<br/>
+                • JWT login with 5 user roles; role checks guard the user-management routes<br/>
+                • A /api/v1/metrics endpoint in Prometheus text format; no Prometheus or Grafana is set up<br/>
+                • React frontend with Material-UI and message pagination
               </Typography>
             </Alert>
           </Box>
@@ -1227,41 +1226,6 @@ const Documentation: React.FC = () => {
               </Card>
             </Grid>
           </Grid>
-
-          <Box sx={{ mt: 4 }}>
-            <Typography variant="h5" gutterBottom>
-              🛠️ Development Roadmap
-            </Typography>
-            <Grid container spacing={2}>
-              <Grid item xs={12} md={4}>
-                <Card variant="outlined" sx={{ bgcolor: 'success.light', color: 'success.contrastText' }}>
-                  <CardContent>
-                    <Typography variant="h6" gutterBottom>Phase 1: Foundation</Typography>
-                    <Typography variant="body2">✅ Complete</Typography>
-                    <Typography variant="body2">Core architecture, agents, and MCP framework</Typography>
-                  </CardContent>
-                </Card>
-              </Grid>
-              <Grid item xs={12} md={4}>
-                <Card variant="outlined" sx={{ bgcolor: 'success.light', color: 'success.contrastText' }}>
-                  <CardContent>
-                    <Typography variant="h6" gutterBottom>Phase 2: Optimization</Typography>
-                    <Typography variant="body2">✅ Complete</Typography>
-                    <Typography variant="body2">Chat interface, parameter validation, real tool execution</Typography>
-                  </CardContent>
-                </Card>
-              </Grid>
-              <Grid item xs={12} md={4}>
-                <Card variant="outlined" sx={{ bgcolor: 'info.light', color: 'info.contrastText' }}>
-                  <CardContent>
-                    <Typography variant="h6" gutterBottom>Phase 3: Scale</Typography>
-                    <Typography variant="body2">📋 Planned</Typography>
-                    <Typography variant="body2">ML analytics, edge computing, multi-tenant</Typography>
-                  </CardContent>
-                </Card>
-              </Grid>
-            </Grid>
-          </Box>
         </AccordionDetails>
       </Accordion>
 
@@ -1327,7 +1291,7 @@ const Documentation: React.FC = () => {
                     <ListItem>
                       <ListItemText 
                         primary="Document Processing Agent" 
-                        secondary="Tools for document upload, OCR, structured extraction, validation, and routing"
+                        secondary="Tools for document upload, text extraction from PDFs, structured extraction, validation, and routing (no OCR)"
                       />
                     </ListItem>
                   </List>
@@ -1382,15 +1346,8 @@ const Documentation: React.FC = () => {
 
             <Box sx={{ mt: 3 }}>
             <Typography variant="h6" gutterBottom>
-              🚀 Recent System Optimizations (December 2024)
+              🚀 Chat system changes
             </Typography>
-            <Alert severity="success" sx={{ mb: 3 }}>
-              <AlertTitle>✅ Phase 1 & 2 Optimizations Complete</AlertTitle>
-              <Typography variant="body2">
-                Comprehensive performance and quality improvements implemented across the chat system, 
-                including data leakage fixes, caching, semantic routing, and performance monitoring.
-              </Typography>
-            </Alert>
             <Grid container spacing={2} sx={{ mb: 3 }}>
               <Grid item xs={12} md={4}>
                 <Card variant="outlined" sx={{ bgcolor: 'success.light', color: 'success.contrastText' }}>
@@ -1569,7 +1526,7 @@ const Documentation: React.FC = () => {
                         MCP Integration Guide
                       </Button>
                       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                        Complete MCP framework documentation with implementation phases, API reference, and best practices
+                        MCP tool adapters: what is wired in, the API routes, and best practices
                       </Typography>
                     </ListItem>
                     <ListItem>
@@ -1597,7 +1554,7 @@ const Documentation: React.FC = () => {
                         Deployment Guide
                       </Button>
                       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                        Production deployment instructions for Docker, Kubernetes, and Helm
+                        How to run it on one machine with run.sh, and the security settings to check
                       </Typography>
                     </ListItem>
                     <ListItem>
