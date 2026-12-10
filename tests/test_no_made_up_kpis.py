@@ -13,7 +13,8 @@ serves no warehouse_ sample at all, and that the MCP agents and status
 endpoints derive every status and tool count from what is registered. A third
 checks that the Documentation page quotes none of the speed-up figures nothing
 in this repo measures, nor the tool and agent counts carried over from
-upstream, and that no page calls the app production-ready.
+upstream, that no page calls the app production-ready, and that it does not
+say a guardrails setting is enabled when that setting falls back.
 
 Runs offline in about a second: no LLM, database, Redis or torch.
 """
@@ -129,3 +130,7 @@ def test_documentation_quotes_no_unmeasured_figures():
     claims = {p.name: re.findall(r"production[- ](?:ready|grade)", p.read_text(), re.I)
               for p in sorted(pages.glob("*.tsx"))}
     assert {name: found for name, found in claims.items() if found} == {}
+    # The guardrails SDK looks for its config in src/data/config/guardrails, which does
+    # not exist, so USE_NEMO_GUARDRAILS_SDK=true falls back to pattern matching.
+    if not (pages.parents[3] / "data/config/guardrails").exists():
+        assert "Enabled via <code>USE_NEMO_GUARDRAILS_SDK" not in page

@@ -128,7 +128,7 @@ const Documentation: React.FC = () => {
     {
       step: 3,
       title: "Add a Groq API key (optional)",
-      description: "Free, no credit card. Everything except the assistant and document extraction works without one.",
+      description: "Free, no credit card. Without a key, the pages that read the database work. The assistant and document extraction need this key, or Ollama (step 5).",
       code: "# in .env\nGROQ_API_KEY=gsk_your_key_here"
     },
     {
@@ -710,7 +710,7 @@ const Documentation: React.FC = () => {
             <Alert severity="info" sx={{ mb: 3 }}>
               <AlertTitle>Configured, lightly tested</AlertTitle>
               <Typography variant="body2">
-                • Dual implementation: SDK (Colang) + Pattern-based fallback<br/>
+                • Pattern-based matching; the SDK path currently falls back to it<br/>
                 • 88 protection patterns across 5 categories<br/>
                 • Real-time input/output validation<br/>
                 • Automatic fallback on errors<br/>
@@ -794,8 +794,8 @@ const Documentation: React.FC = () => {
                 <CardContent>
                   <Typography variant="subtitle1" gutterBottom>NeMo Guardrails SDK</Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Intelligent, programmable guardrails using 's official SDK with Colang configuration. 
-                    Enabled via <code>USE_NEMO_GUARDRAILS_SDK=true</code> environment variable.
+                    Programmable guardrails using the official SDK with Colang configuration. 
+                    Not active in this build: with <code>USE_NEMO_GUARDRAILS_SDK=true</code> the SDK finds no config folder and falls back to pattern matching.
                   </Typography>
                 </CardContent>
               </Card>
