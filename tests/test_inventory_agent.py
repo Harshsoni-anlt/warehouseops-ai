@@ -61,7 +61,8 @@ def db(tmp_path, monkeypatch):
     sr._sql_retriever = None
     sr.SQLRetriever._instance = None
     sr.SQLRetriever._initialized = False
-    return path
+    yield path
+    run(sr.close_sql_retriever())
 
 
 def answer(query: str) -> str:

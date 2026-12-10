@@ -122,8 +122,6 @@ app = FastAPI(
     title="Warehouse Operational Assistant",
     version="0.1.0",
     lifespan=lifespan,
-    # Request size limits
-    max_request_size=MAX_REQUEST_SIZE,
 )
 
 # Add exception handlers for secure error handling
@@ -232,10 +230,11 @@ async def request_size_middleware(request: Request, call_next):
                 max_size = MAX_REQUEST_SIZE
             
             if size > max_size:
-                from fastapi import HTTPException, status
-                raise HTTPException(
-                    status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                    detail=f"Request too large. Maximum size: {max_size / 1024 / 1024:.1f}MB"
+                # Return the 413 here: an HTTPException raised in middleware
+                # skips the exception handlers and reaches the client as a 500.
+                return JSONResponse(
+                    status_code=413,
+                    content={"detail": f"Request too large. Maximum size: {max_size / 1024 / 1024:.1f}MB"},
                 )
         except ValueError:
             # Invalid content-length, let it through (will be caught by FastAPI)
