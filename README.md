@@ -189,12 +189,17 @@ curl -s -X POST localhost:8000/api/v1/chat \
   -d '{"message":"Which items are below reorder point?"}'
 ```
 
-**No API key?** Set `LLM_PROVIDER=ollama` in `.env` and run
-`ollama pull qwen2.5:7b-instruct`, a one-off download of the chat model. The
-assistant's calls then go to that local server. The app still goes online:
-the console loads its fonts from Google on every page, and the embedding model
-is downloaded from Hugging Face on first use and looked up there on each start
-after that, unless you start the API with `HF_HUB_OFFLINE=1`.
+**No API key?** Set `LLM_PROVIDER=ollama` and `LLM_MODEL=qwen2.5:7b-instruct`
+in `.env`, then run `ollama pull qwen2.5:7b-instruct`, a one-off download of the
+chat model. The assistant's calls then go to that local server. The app still
+goes online:
+
+- The console loads its fonts from Google when it opens.
+- The embedding model is downloaded from Hugging Face on the first run, and each
+  later run of the API looks it up there again when it first needs it, unless
+  you start the API with `HF_HUB_OFFLINE=1`.
+- `GUARDRAILS_USE_API=true`, off by default, sends each chat message and answer
+  to Groq for a safety check, whatever `LLM_PROVIDER` says.
 
 Stuck? See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 

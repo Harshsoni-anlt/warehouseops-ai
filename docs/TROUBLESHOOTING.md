@@ -55,11 +55,13 @@ Then restart the backend. Inventory, equipment, tasks, safety, forecasting and
 the dashboards all work without it — only the assistant and the LLM half of
 document extraction need a key.
 
-To run with no external calls at all:
+To send the assistant's calls to a local Ollama server instead of Groq (the
+README's Quick start lists what still goes online):
 
 ```bash
 # .env
 LLM_PROVIDER=ollama
+LLM_MODEL=qwen2.5:7b-instruct
 ```
 
 ```bash

@@ -35,7 +35,9 @@ If you plan to host this, treat the above as a to-do list rather than a surprise
 - Get a Groq API key at [console.groq.com/keys](https://console.groq.com/keys).
   The free tier has no billing — hitting a limit returns HTTP 429 and cannot
   produce a charge — but treat the key as a credential regardless.
-- To run with no external API calls at all, set `LLM_PROVIDER=ollama`.
+- `LLM_PROVIDER=ollama` sends the assistant's calls to a local Ollama server
+  instead of Groq. Some traffic still goes online, and one optional guardrail
+  setting sends chat text to Groq; the README's Quick start lists them.
 
 ## Dependency checks
 
