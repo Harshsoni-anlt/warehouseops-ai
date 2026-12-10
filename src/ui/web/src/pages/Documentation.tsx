@@ -149,7 +149,7 @@ const Documentation: React.FC = () => {
     {
       name: "Multi-Agent System",
       description: "Planner/Router + specialized agents (Inventory, Equipment, Operations, Safety, Forecasting, Document)",
-      status: "✅ Production Ready",
+      status: "✅ Implemented",
       icon: <ArchitectureIcon />
     },
     {
@@ -161,7 +161,7 @@ const Documentation: React.FC = () => {
     {
       name: "MCP Framework",
       description: "Model Context Protocol with dynamic tool discovery and execution",
-      status: "✅ Production Ready",
+      status: "✅ Implemented",
       icon: <BuildIcon />
     },
     {
@@ -191,25 +191,25 @@ const Documentation: React.FC = () => {
     {
       name: "Document Processing",
       description: "6-stage the guardrails layer pipeline with Llama Groq Llama 3.3 70B vision model",
-      status: "✅ Production Ready",
+      status: "✅ Implemented",
       icon: <ArticleIcon />
     },
     {
       name: "Demand Forecasting",
       description: "Demand forecasting with 4 scikit-learn models, scored on held-out history",
-      status: "✅ Production Ready",
+      status: "✅ Implemented",
       icon: <SpeedIcon />
     },
     {
       name: "NeMo Guardrails",
       description: "Content safety, security, and compliance protection for LLM inputs/outputs",
-      status: "✅ Production Ready",
+      status: "Configured, lightly tested",
       icon: <SecurityIcon />
     },
     {
       name: "Security & RBAC",
       description: "JWT authentication with 5 user roles",
-      status: "✅ Production Ready",
+      status: "✅ Implemented",
       icon: <SecurityIcon />
     }
   ];
@@ -346,7 +346,6 @@ const Documentation: React.FC = () => {
           A comprehensive guide for developers taking this reference architecture-aligned WarehouseOps AI to the next level.
         </Typography>
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 3 }}>
-          <Chip label="Production Ready" color="success" />
           <Chip label="LLM inference" color="primary" />
           <Chip label="MCP Framework" color="secondary" />
           <Chip label="Multi-Agent" color="info" />
@@ -358,7 +357,7 @@ const Documentation: React.FC = () => {
       {/* Quick Start Alert */}
       <Alert severity="info" sx={{ mb: 4 }}>
         <AlertTitle>🚀 Quick Start</AlertTitle>
-        This system is production-ready with comprehensive documentation. Follow the quick start guide below to get up and running in minutes.
+        It runs on one laptop with SQLite, which is not built for concurrent production load. Follow the quick start guide below to get it running.
       </Alert>
 
       {/* Quick Start Section */}
@@ -708,8 +707,8 @@ const Documentation: React.FC = () => {
               <strong> NeMo Guardrails SDK</strong> (with Colang) for intelligent validation and <strong>pattern-based matching</strong> 
               as a fast fallback. All user inputs and AI responses are validated to ensure safe and compliant interactions.
             </Typography>
-            <Alert severity="success" sx={{ mb: 3 }}>
-              <AlertTitle>✅ Production Ready</AlertTitle>
+            <Alert severity="info" sx={{ mb: 3 }}>
+              <AlertTitle>Configured, lightly tested</AlertTitle>
               <Typography variant="body2">
                 • Dual implementation: SDK (Colang) + Pattern-based fallback<br/>
                 • 88 protection patterns across 5 categories<br/>
@@ -1229,10 +1228,10 @@ const Documentation: React.FC = () => {
         <AccordionDetails>
           <Box sx={{ mb: 3 }}>
             <Typography variant="h5" gutterBottom>
-              🎯 Current State: Production-Ready Foundation
+              🎯 Current State
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
-              This WarehouseOps AI represents a <strong>production-grade implementation</strong> of 's AI Blueprint architecture. 
+              This WarehouseOps AI is an implementation of an AI Blueprint reference architecture. 
               We've successfully built a multi-agent system with comprehensive tooling, advanced reasoning capabilities, and enterprise-grade security.
             </Typography>
             <Alert severity="success" sx={{ mb: 3 }}>
@@ -1393,7 +1392,7 @@ const Documentation: React.FC = () => {
               🏗️ Architecture Deep Dive
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
-              This system implements 's AI Blueprint architecture with several key innovations and production-ready patterns.
+              This system implements an AI Blueprint reference architecture with several key innovations.
             </Typography>
           </Box>
 

@@ -1167,22 +1167,24 @@ const EnhancedMCPTestingPanel: React.FC = () => {
                   <Grid container spacing={2}>
                     {Object.entries(agentsStatus.agents || {}).map(([agentName, agentInfo]: [string, any]) => (
                       <Grid item xs={12} sm={6} md={4} key={agentName}>
-                        <Paper sx={{ p: 2, bgcolor: agentInfo.status === 'operational' ? 'success.light' : 'error.light' }}>
+                        <Paper sx={{ p: 2, bgcolor: agentInfo.mcp_enabled ? 'success.light' : 'action.hover' }}>
                           <Typography variant="subtitle1" fontWeight="bold" sx={{ textTransform: 'capitalize' }}>
                             {agentName}
                           </Typography>
                           <Chip 
                             label={agentInfo.status} 
-                            color={agentInfo.status === 'operational' ? 'success' : 'error'}
+                            color={agentInfo.mcp_enabled ? 'success' : 'default'}
                             size="small"
                             sx={{ mt: 1, mb: 1 }}
                           />
                           <Typography variant="body2">
                             MCP Enabled: {agentInfo.mcp_enabled ? 'Yes' : 'No'}
                           </Typography>
-                          <Typography variant="body2">
-                            Tools Available: {agentInfo.tool_count || 0}
-                          </Typography>
+                          {agentInfo.tool_count !== undefined && (
+                            <Typography variant="body2">
+                              Tools Available: {agentInfo.tool_count}
+                            </Typography>
+                          )}
                           {agentInfo.note && (
                             <Typography variant="caption" color="text.secondary">
                               {agentInfo.note}
@@ -1207,7 +1209,7 @@ const EnhancedMCPTestingPanel: React.FC = () => {
                 {mcpStatus ? (
                   <Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                      <CheckCircleIcon color="success" sx={{ mr: 1 }} />
+                      <CheckCircleIcon color={mcpStatus.status === 'running' ? 'success' : 'disabled'} sx={{ mr: 1 }} />
                       <Typography variant="body1">
                         Status: <strong>{mcpStatus.status}</strong>
                       </Typography>
@@ -1235,7 +1237,7 @@ const EnhancedMCPTestingPanel: React.FC = () => {
                       <Box key={service} sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
                         <Chip 
                           label={status} 
-                          color={status === 'operational' ? 'success' : 'error'}
+                          color={status === 'initialised' ? 'success' : 'default'}
                           size="small"
                           sx={{ mr: 1 }}
                         />
