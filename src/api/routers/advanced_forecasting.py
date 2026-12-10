@@ -229,11 +229,10 @@ class AdvancedForecastingService:
             elif df['is_weekend'].iloc[-1] == 1:
                 seasonal_factor = 0.8  # 20% decrease on weekends
             
-            # Generate forecast
+            # Generate forecast: the same value for every day of the horizon.
+            # No random noise, so the same request gives the same answer.
             base_forecast = recent_demand * seasonal_factor
-            # Security: Using np.random is appropriate here - generating forecast variations only
-            # For security-sensitive values (tokens, keys, passwords), use secrets module instead
-            predictions = [base_forecast * (1 + np.random.normal(0, 0.1)) for _ in range(horizon_days)]
+            predictions = [float(base_forecast)] * horizon_days
             
             # Calculate confidence intervals
             std_dev = np.std(df['daily_demand'].tail(30))

@@ -92,3 +92,10 @@ def test_no_metrics_when_nothing_is_trained(db):
     svc = _service()
     assert run(svc.get_model_performance_metrics()) == []
     assert run(svc.get_business_intelligence_summary()).forecast_accuracy is None
+
+
+def test_real_time_forecast_is_repeatable(db):
+    svc = _service()
+    first = run(svc.get_real_time_forecast("FRI001", 7))
+    again = run(svc.get_real_time_forecast("FRI001", 7))
+    assert first["predictions"] == again["predictions"]
