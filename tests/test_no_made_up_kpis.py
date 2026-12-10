@@ -10,7 +10,8 @@ It also checks that GET /api/v1/metrics publishes no pick accuracy: the gauge
 was registered at import, nothing set it, and it was served as 0.0. Seven more
 gauges were served the same way, so a second test checks that the endpoint
 serves no warehouse_ sample at all, and a third that the Documentation page
-quotes none of the speed-up figures nothing in this repo measures.
+quotes none of the speed-up figures nothing in this repo measures, nor the
+tool and agent counts the code does not match.
 
 Runs offline in about a second: no LLM, database, Redis or torch.
 """
@@ -92,7 +93,11 @@ def test_metrics_endpoint_serves_no_unset_gauges():
 
 def test_documentation_quotes_no_unmeasured_figures():
     # Speed-up figures carried over from upstream; nothing in this repo measures them.
+    # The tool and agent counts did not match the code: the MCP test counts 19 tools
+    # and the README names six agents.
     page = (Path(__file__).resolve().parent.parent
             / "src/ui/web/src/pages/Documentation.tsx").read_text()
-    figures = ["by 95%", "50-90%", "50-80%", "95% reduction", "100-200ms"]
+    figures = ["by 95%", "50-90%", "50-80%", "95% reduction", "100-200ms",
+               "34+", "5 Agents", "5 Specialized Agents",
+               "8 tools for", "7 tools for", "6 tools for", "5 tools for"]
     assert [f for f in figures if f in page] == []

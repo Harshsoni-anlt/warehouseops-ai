@@ -148,7 +148,7 @@ const Documentation: React.FC = () => {
   const architectureComponents = [
     {
       name: "Multi-Agent System",
-      description: "Planner/Router + 5 Specialized Agents (Equipment, Operations, Safety, Forecasting, Document)",
+      description: "Planner/Router + specialized agents (Equipment, Operations, Safety, Forecasting, Document)",
       status: "✅ Production Ready",
       icon: <ArchitectureIcon />
     },
@@ -349,7 +349,7 @@ const Documentation: React.FC = () => {
           <Chip label="Production Ready" color="success" />
           <Chip label="LLM inference" color="primary" />
           <Chip label="MCP Framework" color="secondary" />
-          <Chip label="5 Agents" color="info" />
+          <Chip label="Multi-Agent" color="info" />
           <Chip label="Hybrid RAG" color="warning" />
           <Chip label="NeMo Guardrails" color="error" />
         </Box>
@@ -1239,8 +1239,8 @@ const Documentation: React.FC = () => {
               <AlertTitle>✅ What's Complete</AlertTitle>
               <Typography variant="body2">
                 • Multi-agent orchestration with LangGraph + MCP integration<br/>
-                • <strong>5 Specialized Agents:</strong> Equipment, Operations, Safety, Forecasting, Document<br/>
-                • <strong>34+ production-ready action tools</strong> across all agents<br/>
+                • <strong>Specialized Agents:</strong> Equipment, Operations, Safety, Forecasting, Document<br/>
+                • <strong>Action tools</strong> across all agents<br/>
                 • LLM inference integration (Llama 3.3 Nemotron Super 49B + MiniLM + Vision models)<br/>
                 • <strong>Document Processing:</strong> 6-stage the guardrails layer pipeline with vision models<br/>
                 • <strong>Demand Forecasting:</strong> 4 scikit-learn models on CPU<br/>
@@ -1417,31 +1417,31 @@ const Documentation: React.FC = () => {
                     <ListItem>
                       <ListItemText 
                         primary="Equipment & Asset Operations Agent" 
-                        secondary="8 tools for inventory, equipment, asset management, and telemetry monitoring"
+                        secondary="Tools for inventory, equipment, asset management, and telemetry monitoring"
                       />
                     </ListItem>
                     <ListItem>
                       <ListItemText 
                         primary="Operations Coordination Agent" 
-                        secondary="8 tools for workforce, waves, scheduling, equipment dispatch, and KPIs"
+                        secondary="Tools for workforce, waves, scheduling, equipment dispatch, and KPIs"
                       />
                     </ListItem>
                     <ListItem>
                       <ListItemText 
                         primary="Safety & Compliance Agent" 
-                        secondary="7 tools for incidents, checklists, alerts, compliance, and safety management"
+                        secondary="Tools for incidents, checklists, alerts, compliance, and safety management"
                       />
                     </ListItem>
                     <ListItem>
                       <ListItemText 
                         primary="Forecasting Agent" 
-                        secondary="6 tools for demand forecasting, reorder recommendations, model performance and analytics"
+                        secondary="Tools for demand forecasting, reorder recommendations, model performance and analytics"
                       />
                     </ListItem>
                     <ListItem>
                       <ListItemText 
                         primary="Document Processing Agent" 
-                        secondary="5 tools for document upload, OCR, structured extraction, validation, and routing"
+                        secondary="Tools for document upload, OCR, structured extraction, validation, and routing"
                       />
                     </ListItem>
                   </List>
@@ -1510,7 +1510,7 @@ const Documentation: React.FC = () => {
                 <Card variant="outlined" sx={{ bgcolor: 'success.light', color: 'success.contrastText' }}>
                   <CardContent>
                     <Typography variant="subtitle1" gutterBottom>Data Leakage Fix</Typography>
-                    <Typography variant="body2">Eliminated structured data leakage at source</Typography>
+                    <Typography variant="body2">The answer comes from the natural-language text the agent writes, not from its structured data fields</Typography>
                   </CardContent>
                 </Card>
               </Grid>
@@ -1566,7 +1566,7 @@ const Documentation: React.FC = () => {
                 <Card variant="outlined" sx={{ bgcolor: 'warning.light', color: 'warning.contrastText' }}>
                   <CardContent>
                     <Typography variant="subtitle1" gutterBottom>Response Cleaning Optimization</Typography>
-                    <Typography variant="body2">Less response cleaning needed, since leakage is fixed at the source</Typography>
+                    <Typography variant="body2">Only minimal clean-up of the answer text is left, for edge cases</Typography>
                   </CardContent>
                 </Card>
               </Grid>
