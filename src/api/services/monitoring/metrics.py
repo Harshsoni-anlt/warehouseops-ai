@@ -23,7 +23,6 @@ from prometheus_client import (
     Counter,
     Histogram,
     Gauge,
-    Info,
     generate_latest,
     CONTENT_TYPE_LATEST,
 )
@@ -45,8 +44,6 @@ http_request_duration_seconds = Histogram(
 )
 
 # Business Logic Metrics
-warehouse_active_users = Gauge("warehouse_active_users", "Number of active users")
-
 warehouse_tasks_created_total = Counter(
     "warehouse_tasks_created_total", "Total tasks created", ["task_type", "priority"]
 )
@@ -73,8 +70,6 @@ warehouse_safety_incidents_total = Counter(
     ["incident_type", "severity"],
 )
 
-warehouse_safety_score = Gauge("warehouse_safety_score", "Overall safety score (0-100)")
-
 warehouse_equipment_utilization_percent = Gauge(
     "warehouse_equipment_utilization_percent",
     "Equipment utilization percentage",
@@ -95,26 +90,6 @@ warehouse_inventory_movements_total = Counter(
     "warehouse_inventory_movements_total",
     "Total inventory movements",
     ["movement_type", "location"],
-)
-
-warehouse_compliance_checks_passed = Gauge(
-    "warehouse_compliance_checks_passed", "Number of passed compliance checks"
-)
-
-warehouse_compliance_checks_failed = Gauge(
-    "warehouse_compliance_checks_failed", "Number of failed compliance checks"
-)
-
-warehouse_compliance_checks_pending = Gauge(
-    "warehouse_compliance_checks_pending", "Number of pending compliance checks"
-)
-
-warehouse_ppe_compliance_percent = Gauge(
-    "warehouse_ppe_compliance_percent", "PPE compliance percentage"
-)
-
-warehouse_training_completion_percent = Gauge(
-    "warehouse_training_completion_percent", "Training completion percentage"
 )
 
 warehouse_near_miss_events_total = Counter(
@@ -141,22 +116,12 @@ warehouse_safety_violations_by_category = Gauge(
     ["category"],
 )
 
-# System Info
-system_info = Info("warehouse_system_info", "System information")
-
 
 class MetricsCollector:
     """Collects and manages warehouse operational metrics."""
 
     def __init__(self):
         self.start_time = time.time()
-        system_info.info(
-            {
-                "version": "1.0.0",
-                "service": "warehouse-operational-assistant",
-                "environment": "development",
-            }
-        )
 
     def record_http_request(
         self, request: Request, response: Response, duration: float
@@ -173,10 +138,6 @@ class MetricsCollector:
         http_request_duration_seconds.labels(method=method, endpoint=endpoint).observe(
             duration
         )
-
-    def update_active_users(self, count: int):
-        """Update active users count."""
-        warehouse_active_users.set(count)
 
     def record_task_created(self, task_type: str, priority: str):
         """Record task creation."""
@@ -207,10 +168,6 @@ class MetricsCollector:
             incident_type=incident_type, severity=severity
         ).inc()
 
-    def update_safety_score(self, score: float):
-        """Update overall safety score."""
-        warehouse_safety_score.set(score)
-
     def update_equipment_utilization(
         self, equipment_id: str, equipment_type: str, utilization: float
     ):
@@ -236,20 +193,6 @@ class MetricsCollector:
         warehouse_inventory_movements_total.labels(
             movement_type=movement_type, location=location
         ).inc()
-
-    def update_compliance_checks(self, passed: int, failed: int, pending: int):
-        """Update compliance check counts."""
-        warehouse_compliance_checks_passed.set(passed)
-        warehouse_compliance_checks_failed.set(failed)
-        warehouse_compliance_checks_pending.set(pending)
-
-    def update_ppe_compliance(self, compliance: float):
-        """Update PPE compliance percentage."""
-        warehouse_ppe_compliance_percent.set(compliance)
-
-    def update_training_completion(self, completion: float):
-        """Update training completion percentage."""
-        warehouse_training_completion_percent.set(completion)
 
     def record_near_miss_event(self, event_type: str):
         """Record near miss event."""
