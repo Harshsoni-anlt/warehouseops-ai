@@ -34,7 +34,7 @@ In a second terminal, start the console:
 ```
 
 1. Open http://localhost:3001. It opens on the sample warehouse.
-2. With no key, the pages that read the database work. The assistant and document extraction need a key.
+2. With no key, the pages that read the database work. The assistant and document extraction need a Groq key, or a local Ollama model (see "No API key?" under [Quick start](#quick-start)).
 3. Add a [Groq API key](https://console.groq.com/keys) to `.env` as `GROQ_API_KEY=gsk_...`, restart `./run.sh`, and ask *"Which items are below reorder point?"*. The chat shows which agent answered and the terms that routed the question there.
 4. Upload a CSV on the Import Data screen. Switch on "Replace existing ... first" to clear the sample rows for that dataset. Left off, your rows are added to the sample ones.
 
@@ -151,10 +151,10 @@ Every backend was swapped behind a stable interface, so the multi-agent design, 
 
 ## Quick start
 
-> **Runs on your machine, not a hosted demo.** Two commands, plus a Groq API key for the assistant.
+> **Runs on your machine, not a hosted demo.** Two commands, plus a Groq API key or a local Ollama model for the assistant.
 
 **You need:** Python 3.11+ and Node 18.17+.
-**Optional:** a [Groq API key](https://console.groq.com/keys). Without it, the pages that read the database work; the assistant and document extraction need a key.
+**Optional:** a [Groq API key](https://console.groq.com/keys), or a local Ollama model ("No API key?" below). Without either, the pages that read the database work; the assistant and document extraction need one of them.
 
 ```bash
 git clone https://github.com/Harshsoni-anlt/warehouseops-ai.git
