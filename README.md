@@ -7,6 +7,8 @@
 
 ![WarehouseOps AI walkthrough](docs/demo.gif)
 
+*Recorded before the forecasting metrics came from real training runs. The forecasting page in it shows an XGBoost banner and an 87.5% average accuracy that the app no longer displays.*
+
 > Built on an Apache-2.0 multi-agent warehouse reference architecture published
 > by NVIDIA — the kind of reference implementation that exists to be built on.
 > The infrastructure layer is entirely replaced and a large amount is new or
@@ -274,8 +276,8 @@ Stated plainly, because a demo that hides these isn't worth much:
 
 - **Scanned/image-only PDFs won't extract.** There's no OCR in this build. The app flags the file for review and scores it 1.0 instead of reporting a success.
 - **SQLite is single-writer.** Fine for a laptop, wrong for concurrent production load.
-- **The forecast is a heuristic.** It is the last 30 days' average daily demand, times 1.2 if the latest day is in June to August or 0.8 if it is a weekend, flat across the horizon. The interval is ±1.96 standard deviations of those 30 days.
-- **The MAPE shown is for the four scikit-learn models, not that forecast.** It is hold-out MAPE on the last 20% of each SKU's history, computed by the code the Train button runs. On a fresh install that history is seeded synthetic data, so seeding again on the same day gives the same numbers.
+- **The forecast is a heuristic.** It is the average of the last 30 days that had outbound demand, times 1.2 if the latest day is in June to August or 0.8 if it is a weekend, flat across the horizon. The interval is ±1.96 standard deviations of those 30 days.
+- **The MAPE shown is for the four scikit-learn models, not that forecast.** It is hold-out MAPE on the last 20% of each SKU's history, computed by the code the Train button runs. On a fresh install that history is synthetic data from a fixed random seed: seeding again on the same day gives the same numbers; another day can give different ones.
 - **Guardrails are configured but lightly tested.**
 - **The first chat after startup is slow** — the local embedding model loads on first use.
 

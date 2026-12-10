@@ -493,7 +493,7 @@ const ForecastingPage: React.FC = () => {
                         Drift Score
                       </Typography>
                       <Typography variant="body2" fontWeight="bold">
-                        {model.drift_score.toFixed(2)}
+                        {model.drift_score != null ? model.drift_score.toFixed(2) : 'n/a'}
                       </Typography>
                     </Grid>
                   </Grid>
@@ -567,7 +567,7 @@ const ForecastingPage: React.FC = () => {
                       </Box>
                     </TableCell>
                     <TableCell>{model.mape.toFixed(1)}%</TableCell>
-                    <TableCell>{model.drift_score.toFixed(2)}</TableCell>
+                    <TableCell>{model.drift_score != null ? model.drift_score.toFixed(2) : 'n/a'}</TableCell>
                     <TableCell>
                       <Typography variant="body2">
                         {model.prediction_count.toLocaleString()}
@@ -1027,8 +1027,7 @@ const ForecastingPage: React.FC = () => {
                     label="Training Type"
                     onChange={(e) => setTrainingType(e.target.value as 'basic' | 'advanced')}
                   >
-                    <MenuItem value="basic">Basic (Phase 1 & 2)</MenuItem>
-                    <MenuItem value="advanced">Advanced (Phase 3)</MenuItem>
+                    <MenuItem value="advanced">Four scikit-learn models</MenuItem>
                   </Select>
                 </FormControl>
                 <Box sx={{ display: 'flex', gap: 2 }}>
@@ -1254,8 +1253,7 @@ const ForecastingPage: React.FC = () => {
               label="Training Type"
               onChange={(e) => setTrainingType(e.target.value as 'basic' | 'advanced')}
             >
-              <MenuItem value="basic">Basic (Phase 1 & 2) - 5-10 minutes</MenuItem>
-              <MenuItem value="advanced">Advanced (Phase 3) - 10-20 minutes</MenuItem>
+              <MenuItem value="advanced">Four scikit-learn models</MenuItem>
             </Select>
           </FormControl>
         </DialogContent>

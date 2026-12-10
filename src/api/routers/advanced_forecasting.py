@@ -108,7 +108,7 @@ class ModelPerformanceMetrics(BaseModel):
     mape: float
     last_training_date: str
     prediction_count: int
-    drift_score: float
+    drift_score: Optional[float]  # None when there are no predictions with actuals to compare
     status: str
 
 class BusinessIntelligenceSummary(BaseModel):
@@ -551,7 +551,7 @@ class AdvancedForecastingService:
             logger.warning(f"Could not get prediction count for {model_name}: {e}")
             return 0
     
-    async def _calculate_drift_score(self, model_name: str) -> float:
+    async def _calculate_drift_score(self, model_name: str) -> Optional[float]:
         """Calculate model drift score based on recent performance degradation"""
         try:
             # Compare recent performance with historical performance
@@ -574,17 +574,17 @@ class AdvancedForecastingService:
                 CASE 
                     WHEN historical_performance.historical_error > 0 
                     THEN (recent_performance.recent_error - historical_performance.historical_error) / historical_performance.historical_error
-                    ELSE 0.0
+                    ELSE NULL
                 END as drift_score
             FROM recent_performance, historical_performance
             """
             
             result = await self.db_pool.fetchval(query, model_name)
-            return max(0.0, float(result)) if result is not None else 0.2
+            return max(0.0, float(result)) if result is not None else None
                 
         except Exception as e:
             logger.warning(f"Could not calculate drift score for {model_name}: {e}")
-            return 0.2  # Default drift score
+            return None
     
     async def _get_last_training_date(self, model_name: str) -> datetime:
         """Get the last training date for the model"""
@@ -613,8 +613,9 @@ class AdvancedForecastingService:
         # Fallback to recent date (timezone-naive)
         return datetime.now() - timedelta(days=1)
     
-    def _determine_model_status(self, accuracy: float, drift_score: float, last_training: datetime) -> str:
+    def _determine_model_status(self, accuracy: float, drift_score: Optional[float], last_training: datetime) -> str:
         """Determine model status based on performance metrics"""
+        drift_score = drift_score or 0.0  # unknown drift does not change the status
         # Handle timezone-aware vs timezone-naive datetime comparison
         now = datetime.now()
         if last_training.tzinfo is not None:

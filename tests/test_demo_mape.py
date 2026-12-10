@@ -10,16 +10,21 @@ compare what it stored with what the Train button computes from the same rows.
 import asyncio
 import importlib.util
 import sqlite3
+from collections import defaultdict
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 TRAINED = {"Linear Regression", "Ridge Regression", "Random Forest", "Gradient Boosting"}
 
 
+_LOOP = asyncio.new_event_loop()  # own loop, so the result does not depend on test order
+
+
 def run(coro):
-    return asyncio.get_event_loop().run_until_complete(coro)
+    return _LOOP.run_until_complete(coro)
 
 
 @pytest.fixture()
@@ -74,7 +79,24 @@ def test_seeded_mape_is_what_the_train_button_computes(db):
 
     con = sqlite3.connect(db)
     assert con.execute("SELECT COUNT(*) FROM model_predictions").fetchone()[0] == 0
+
+    # Recompute Linear Regression's hold-out MAPE without the repo's code: a
+    # straight line through the first 80% of each SKU's days, scored on the rest.
+    series = defaultdict(list)
+    for sku, qty in con.execute(
+            "SELECT sku, SUM(quantity) FROM inventory_movements WHERE movement_type = 'outbound' "
+            "GROUP BY sku, DATE(timestamp) ORDER BY sku, DATE(timestamp)"):
+        series[sku].append(float(qty))
     con.close()
+    mapes = []
+    for ys in series.values():
+        y = np.array(ys)
+        x = np.arange(len(y))
+        split = int(len(y) * 0.8)
+        pred = np.polyval(np.polyfit(x[:split], y[:split], 1), x[split:])
+        mapes.append(np.mean(np.abs((y[split:] - pred) / y[split:])) * 100)
+    seeded_lr_mape = next(r[3] for r in seeded if r[1] == "Linear Regression")
+    assert seeded_lr_mape == pytest.approx(np.mean(mapes), abs=0.01)
 
     from src.api.routers.training import run_training_script
 

@@ -352,7 +352,6 @@ const Documentation: React.FC = () => {
           <Chip label="5 Agents" color="info" />
           <Chip label="Hybrid RAG" color="warning" />
           <Chip label="NeMo Guardrails" color="error" />
-          <Chip label="GPU Accelerated" color="success" />
         </Box>
       </Box>
 
@@ -842,17 +841,14 @@ const Documentation: React.FC = () => {
               📈 AI-Powered Demand Forecasting
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
-              The WarehouseOps AI features a <strong>complete AI-powered demand forecasting system</strong> 
-              with multi-model ensemble, advanced analytics, and real-time predictions. This system provides accurate 
-              demand forecasts to optimize inventory management and reduce stockouts.
+              The forecasting page trains four scikit-learn models, compares them on hold-out MAPE, and gives
+              a real-time demand estimate and reorder recommendations.
             </Typography>
             <Alert severity="success" sx={{ mb: 3 }}>
               <AlertTitle>✅ Production Ready</AlertTitle>
               <Typography variant="body2">
-                • 100% Dynamic Database Integration - No hardcoded values<br/>
                 • 4 scikit-learn models, compared on hold-out MAPE<br/>
                 • Real-Time Model Performance Tracking<br/>
-                • GPU Acceleration with optional GPU acceleration<br/>
                 • Automated Reorder Recommendations<br/>
                 • Business Intelligence Dashboard
               </Typography>
@@ -942,7 +938,7 @@ const Documentation: React.FC = () => {
                     • One model per SKU, fitted on the first 80% of its history<br/>
                     • Scored on the last 20% (hold-out MAPE)<br/>
                     • scikit-learn defaults, except 40 trees for Random Forest<br/>
-                    • No hyperparameter tuning, no ensemble<br/>
+                    • No hyperparameter tuning; the four are compared, not combined<br/>
                     • CPU only
                   </Typography>
                 </CardContent>
@@ -1099,17 +1095,6 @@ const Documentation: React.FC = () => {
               </Card>
             </Grid>
           </Grid>
-
-          <Typography variant="h6" gutterBottom>
-            🚀 GPU Acceleration
-          </Typography>
-          <Alert severity="info" sx={{ mb: 2 }}>
-            <AlertTitle>optional GPU acceleration Integration</AlertTitle>
-            <Typography variant="body2">
-              The forecasting system supports GPU acceleration using optional GPU acceleration for enterprise-scale performance. 
-              When GPU resources are available, models automatically utilize CUDA acceleration for faster training and inference.
-            </Typography>
-          </Alert>
 
           <Box sx={{ mt: 3 }}>
             <Typography variant="h6" gutterBottom>

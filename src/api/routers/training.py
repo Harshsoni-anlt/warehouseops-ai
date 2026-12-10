@@ -167,8 +167,11 @@ async def run_training_script(script_path: str = None, training_type: str = "adv
         training_status["logs"].append(f"Training complete — {len(results)} models trained")
         training_history.insert(0, {
             "id": f"training_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
-            "training_type": training_type, "status": "completed",
-            "models_trained": len(results), "timestamp": now,
+            "type": training_type, "status": "completed",
+            "models_trained": len(results),
+            "start_time": training_status["start_time"], "end_time": training_status["end_time"],
+            "duration_seconds": int((datetime.fromisoformat(training_status["end_time"])
+                                     - datetime.fromisoformat(training_status["start_time"])).total_seconds()),
         })
         return {"success": True, "models_trained": len(results)}
     except Exception as e:
