@@ -278,8 +278,8 @@ const APIReference: React.FC = () => {
             <InfoCard title="🔐 Authentication">
               <Typography variant="body2" sx={{ mb: 2 }}>
                 Only some /api/v1/auth routes check a JWT: the current user's profile, password change and
-                permissions, and the admin-only user routes. No other route checks one. Send it in the
-                Authorization header:
+                permissions, and the admin-only user routes; /auth/refresh checks the refresh token in its body.
+                No other route checks one. Send it in the Authorization header:
               </Typography>
               <CodeBlock>
 {`Authorization: Bearer <jwt_token>

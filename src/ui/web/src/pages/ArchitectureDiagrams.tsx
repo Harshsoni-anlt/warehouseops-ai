@@ -670,12 +670,6 @@ const ArchitectureDiagrams: React.FC = () => {
                   <List dense>
                     <ListItem>
                       <ListItemText 
-                        primary="Docker" 
-                        secondary="Containerization for consistent deployments"
-                      />
-                    </ListItem>
-                    <ListItem>
-                      <ListItemText 
                         primary="prometheus_client" 
                         secondary="Serves /api/v1/metrics in Prometheus text format; no Prometheus server is set up"
                       />

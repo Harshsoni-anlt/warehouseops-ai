@@ -65,7 +65,7 @@ class StubTools:
 
 
 def test_pdf_with_no_text_or_no_fields_is_flagged(tmp_path, monkeypatch):
-    path = tmp_path / "scanned_invoice.pdf"
+    path = tmp_path / "no_text_layer.pdf"  # one blank page
     path.write_bytes(one_page_pdf())
     tools = StubTools()
 
@@ -103,7 +103,11 @@ def test_pdf_with_no_text_or_no_fields_is_flagged(tmp_path, monkeypatch):
 
     doc_id = "0b6f3c2e-1d4a-4c8e-9f00-5a7d2e1b9c41"
     tools.document_statuses[doc_id] = doc
-    told = asyncio.run(MCPDocumentExtractionAgent()._handle_document_status(f"status of {doc_id}", None))
+    agent = MCPDocumentExtractionAgent()
+    # A question that names the document reaches its stored record, not a canned answer.
+    asked = f"Why was document {doc_id} flagged for review?"
+    assert asyncio.run(agent._classify_document_intent(asked)) == "document_status"
+    told = asyncio.run(agent._handle_document_status(asked, None))
     assert told.data["reason"] == NO_TEXT_REASON
     assert told.natural_language.endswith(NO_TEXT_REASON)
     del tools.document_statuses[doc_id]

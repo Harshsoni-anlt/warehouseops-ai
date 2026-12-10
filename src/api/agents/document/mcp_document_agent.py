@@ -20,6 +20,7 @@ Integrated with Warehouse Operational Assistant architecture
 
 import asyncio
 import logging
+import re
 from typing import Dict, Any, Optional, List
 from datetime import datetime
 import uuid
@@ -268,6 +269,11 @@ class MCPDocumentExtractionAgent:
 
     async def _classify_document_intent(self, query: str) -> str:
         """Classify document-related intents."""
+        # A question that names a document gets that document's stored record,
+        # whatever else it says ("why was <id> flagged", "quality score of <id>").
+        if await self._extract_document_id_from_query(query):
+            return "document_status"
+
         query_lower = query.lower()
 
         # Upload and processing intents
@@ -333,21 +339,15 @@ class MCPDocumentExtractionAgent:
                     "supported_formats": ["PDF", "PNG", "JPG", "JPEG", "TIFF", "BMP"],
                     "max_file_size": "50MB",
                     "processing_pipeline": [
-                        "Document Preprocessing (document preprocessor)",
-                        "Intelligent OCR (pdfplumber text extraction)",
-                        "Small LLM Processing (Groq LLM)",
-                        "Embedding & Indexing (sentence-transformers/all-MiniLM-L6-v2)",
-                        "Large LLM Judge (Groq Llama 3.3 70B)",
-                        "Intelligent Routing",
+                        "Text extraction (pdfplumber; no OCR)",
+                        "One LLM call pulls the fields",
+                        "Scored and routed by rule",
                     ],
-                    "estimated_processing_time": "30-60 seconds",
                 },
-                natural_language="I can help you upload and process warehouse documents using local models. Supported formats include PDFs, images, and scanned documents. The processing pipeline includes intelligent OCR, entity extraction, quality validation, and automatic routing based on quality scores.",
+                natural_language="I can read text-based PDFs: the text is extracted with pdfplumber and one LLM call pulls the fields. Images and scanned PDFs are accepted but not read: there is no OCR, so they are flagged for review with the reason.",
                 recommendations=[
                     "Use the Document Extraction page to upload files",
-                    "Ensure documents are clear and well-lit for best results",
                     "Supported document types: invoices, receipts, BOLs, purchase orders",
-                    "Processing typically takes 30-60 seconds per document",
                 ],
                 confidence=0.9,
                 actions_taken=[
@@ -513,32 +513,15 @@ class MCPDocumentExtractionAgent:
                 response_type="document_validation",
                 data={
                     "validation_capability": True,
-                    "validation_methods": [
-                        "Automated quality scoring (1-5 scale)",
-                        "Completeness checking",
-                        "Accuracy validation",
-                        "Business logic compliance",
-                        "Human review for edge cases",
-                    ],
-                    "quality_criteria": {
-                        "completeness": "All required fields extracted",
-                        "accuracy": "Data types and values correct",
-                        "compliance": "Business rules followed",
-                        "quality": "OCR and extraction confidence",
-                    },
                     "routing_decisions": {
-                        "score_4.5+": "Auto-approve and integrate to WMS",
-                        "score_3.5-4.4": "Flag for quick human review",
-                        "score_2.5-3.4": "Queue for expert review",
-                        "score_<2.5": "Reject or request rescan",
+                        "fields found": "APPROVE 4.2, auto-approve",
+                        "text but no fields": "REVIEW_REQUIRED 2.5, flagged for review",
+                        "no text": "REVIEW_REQUIRED 1.0, flagged for review, with the reason",
                     },
                 },
-                natural_language="I can validate document extraction quality using a comprehensive scoring system. Documents are automatically scored on completeness, accuracy, compliance, and quality, then routed based on scores for optimal processing efficiency.",
+                natural_language="Each document is scored by a rule. Fields found: APPROVE 4.2, auto-approved. Text but no fields: REVIEW_REQUIRED 2.5. No text: REVIEW_REQUIRED 1.0, with the reason. Ask with the document's ID for its stored decision and reason.",
                 recommendations=[
-                    "High-quality documents (4.5+) are auto-approved",
-                    "Medium-quality documents get flagged for quick review",
-                    "Low-quality documents require expert attention",
-                    "All validation decisions include detailed reasoning",
+                    "The Documents page shows each document's reason next to its routing decision",
                 ],
                 confidence=0.9,
                 actions_taken=[
@@ -639,7 +622,7 @@ class MCPDocumentExtractionAgent:
                     ],
                     "processing_pipeline": "text extraction, LLM field extraction, quality scoring and routing",
                 },
-                natural_language="I'm the Document Extraction Agent, specialized in processing warehouse documents using local models. I can upload, process, validate, and search documents with intelligent quality-based routing. How can I help you with document processing?",
+                natural_language="I'm the Document Extraction Agent. I read text-based PDFs with pdfplumber, and one LLM call (Groq's API by default, or a local Ollama model) pulls the fields. A rule scores and routes each document. There is no OCR. How can I help you with document processing?",
                 recommendations=[
                     "Try uploading a document to see the processing pipeline",
                     "Ask about specific document types or processing stages",
@@ -797,9 +780,6 @@ class MCPDocumentExtractionAgent:
 
     async def _extract_document_id_from_query(self, query: str) -> Optional[str]:
         """Extract document ID from query."""
-        # Simple extraction - in real implementation, this would use regex or NLP
-        import re
-
         uuid_pattern = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
         match = re.search(uuid_pattern, query, re.IGNORECASE)
         return match.group(0) if match else None

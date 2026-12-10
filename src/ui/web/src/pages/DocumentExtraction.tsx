@@ -950,7 +950,7 @@ const DocumentExtraction: React.FC = () => {
                 {isUploading ? 'Uploading...' : 'Click to Select Document'}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Supported formats: PDF, PNG, JPG, JPEG, TIFF, BMP
+                Accepted: PDF, PNG, JPG, JPEG, TIFF, BMP. Only PDFs with a text layer are read; images and scanned PDFs are flagged for review (no OCR).
               </Typography>
               <Typography variant="body2" color="text.secondary">
                 Maximum file size: 50MB
@@ -1752,7 +1752,7 @@ const DocumentExtraction: React.FC = () => {
                         />
                       </Typography>
                     </Grid>
-                    {documentResults.routing_reason && (
+                    {documentResults.routing_reason && !documentResults.is_mock_data && (
                       <Grid item xs={12}>
                         <Typography variant="body2" sx={{ color: '#0F172A' }}>
                           <strong>Why:</strong> {documentResults.routing_reason}

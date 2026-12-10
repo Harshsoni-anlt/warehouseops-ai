@@ -34,7 +34,6 @@ import {
   Build as BuildIcon,
   Api as ApiIcon,
   ArrowBack as ArrowBackIcon,
-  CheckCircle as CheckIcon,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 
@@ -49,7 +48,7 @@ const MCPIntegrationGuide: React.FC = () => {
   const mcpComponents = [
     {
       name: "MCP Server",
-      description: "Tool registration, discovery, and execution with full protocol compliance",
+      description: "Tool registration, discovery, and execution",
       features: ["Tool Registration", "Protocol Compliance", "Error Handling", "Health Monitoring"],
       status: "In code, not wired in"
     },

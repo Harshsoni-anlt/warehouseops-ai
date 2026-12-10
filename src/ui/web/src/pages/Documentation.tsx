@@ -172,7 +172,7 @@ const Documentation: React.FC = () => {
     },
     {
       name: "Parameter Validation",
-      description: "Comprehensive validation with business rules and warnings",
+      description: "Parameter checks with business rules in the equipment and forecasting tools",
       status: "✅ Implemented",
       icon: <SecurityIcon />
     },
@@ -1291,7 +1291,7 @@ const Documentation: React.FC = () => {
                     <ListItem>
                       <ListItemText 
                         primary="Document Processing Agent" 
-                        secondary="Tools for document upload, OCR, structured extraction, validation, and routing"
+                        secondary="Tools for document upload, text extraction from PDFs, structured extraction, validation, and routing (no OCR)"
                       />
                     </ListItem>
                   </List>

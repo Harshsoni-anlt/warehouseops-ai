@@ -277,7 +277,7 @@ const DeploymentGuide: React.FC = () => {
                     <ListItem>
                       <ListItemText 
                         primary="Secrets Management" 
-                        secondary="Use Docker secrets or external secret management"
+                        secondary="Keep keys in .env, which git ignores; never commit them"
                       />
                     </ListItem>
                   </List>
