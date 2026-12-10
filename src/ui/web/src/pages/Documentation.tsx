@@ -196,7 +196,7 @@ const Documentation: React.FC = () => {
     },
     {
       name: "Demand Forecasting",
-      description: "AI-powered forecasting with 6 ML models and optional GPU acceleration",
+      description: "Demand forecasting with 4 scikit-learn models, scored on held-out history",
       status: "✅ Production Ready",
       icon: <SpeedIcon />
     },
@@ -850,7 +850,7 @@ const Documentation: React.FC = () => {
               <AlertTitle>✅ Production Ready</AlertTitle>
               <Typography variant="body2">
                 • 100% Dynamic Database Integration - No hardcoded values<br/>
-                • Multi-Model Ensemble with 6 ML algorithms<br/>
+                • 4 scikit-learn models, compared on hold-out MAPE<br/>
                 • Real-Time Model Performance Tracking<br/>
                 • GPU Acceleration with optional GPU acceleration<br/>
                 • Automated Reorder Recommendations<br/>
@@ -925,13 +925,11 @@ const Documentation: React.FC = () => {
             <Grid item xs={12} md={4}>
               <Card variant="outlined">
                 <CardContent>
-                  <Typography variant="subtitle1" gutterBottom>Feature Engineering</Typography>
+                  <Typography variant="subtitle1" gutterBottom>Inputs</Typography>
                   <Typography variant="body2">
-                    • Lag features (1-30 days)<br/>
-                    • Rolling statistics (7, 14, 30 days)<br/>
-                    • Seasonal patterns<br/>
-                    • Promotional impacts<br/>
-                    • Day-of-week effects
+                    • One feature: the day index<br/>
+                    • Target: daily outbound quantity per SKU<br/>
+                    • No lag, rolling, weekday, seasonal or promotional features
                   </Typography>
                 </CardContent>
               </Card>
@@ -941,11 +939,11 @@ const Documentation: React.FC = () => {
                 <CardContent>
                   <Typography variant="subtitle1" gutterBottom>Model Training</Typography>
                   <Typography variant="body2">
-                    • Phase 1 & 2: Basic models<br/>
-                    • Phase 3: Advanced ensemble<br/>
-                    • Hyperparameter optimization<br/>
-                    • Time Series Cross-Validation<br/>
-                    • GPU acceleration ready
+                    • One model per SKU, fitted on the first 80% of its history<br/>
+                    • Scored on the last 20% (hold-out MAPE)<br/>
+                    • scikit-learn defaults, except 40 trees for Random Forest<br/>
+                    • No hyperparameter tuning, no ensemble<br/>
+                    • CPU only
                   </Typography>
                 </CardContent>
               </Card>
@@ -1263,7 +1261,7 @@ const Documentation: React.FC = () => {
                 • <strong>34+ production-ready action tools</strong> across all agents<br/>
                 • LLM inference integration (Llama 3.3 Nemotron Super 49B + MiniLM + Vision models)<br/>
                 • <strong>Document Processing:</strong> 6-stage the guardrails layer pipeline with vision models<br/>
-                • <strong>Demand Forecasting:</strong> 6 ML models with optional GPU acceleration<br/>
+                • <strong>Demand Forecasting:</strong> 4 scikit-learn models on CPU<br/>
                 • <strong>NeMo Guardrails:</strong> Content safety and compliance protection<br/>
                 • Advanced reasoning engine with 5 reasoning types<br/>
                 • Hybrid RAG system with SQLite + ChromaDB<br/>

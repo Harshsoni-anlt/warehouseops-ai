@@ -192,56 +192,14 @@ python generate_historical_demand.py
 
 ---
 
-## 🤖 Forecasting Scripts
+## 🤖 Forecasting
 
-Located in `scripts/forecasting/` - Demand forecasting and ML model training.
-
-**⚠️ Prerequisites:** Before running forecasting scripts, ensure you have generated historical demand data using `scripts/data/generate_historical_demand.py`. The forecasting system requires historical `inventory_movements` data to generate predictions.
-
-### Phase 1 & 2 Forecasting
-
-**Script:** `scripts/forecasting/phase1_phase2_forecasting_agent.py`
-
-Basic forecasting models (XGBoost, Random Forest, Gradient Boosting, Ridge Regression, SVR, Linear Regression).
-
-**Usage:**
-```bash
-python scripts/forecasting/phase1_phase2_forecasting_agent.py
-```
-
-### Phase 3 Advanced Forecasting
-
-**Script:** `scripts/forecasting/phase3_advanced_forecasting.py`
-
-Advanced forecasting with model performance tracking and database integration.
-
-**Usage:**
-```bash
-python scripts/forecasting/phase3_advanced_forecasting.py
-```
-
-### RAPIDS GPU-Accelerated Forecasting
-
-**Script:** `scripts/forecasting/rapids_gpu_forecasting.py`
-
-GPU-accelerated demand forecasting using optional GPU acceleration cuML for high-performance forecasting.
-
-**Usage:**
-```bash
-python scripts/forecasting/rapids_gpu_forecasting.py
-```
-
-**Features:**
-- Automatic GPU detection and CPU fallback
-- Multiple ML models (Random Forest, Linear Regression, SVR, XGBoost)
-- Ensemble predictions with confidence intervals
-- Database integration for model tracking
-
-### Forecasting Summary
-
-**Script:** `scripts/forecasting/phase1_phase2_summary.py`
-
-Generate summary reports for forecasting results.
+There are no separate forecasting scripts. Training runs inside the API: Start Training on the
+Forecasting page, or `POST /api/v1/training/start`. It fits four scikit-learn models (Linear
+Regression, Ridge Regression, Random Forest, Gradient Boosting) to each SKU's daily outbound
+demand against the day index, and scores them on the last 20% of that history. The code is
+`src/api/services/forecast_eval.py`. `scripts/setup/seed_demo_data.py` runs the same evaluation
+once on the demo data.
 
 ---
 
