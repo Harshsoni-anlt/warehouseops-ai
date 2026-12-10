@@ -1235,8 +1235,9 @@ class OperationsActionTools:
         """Current KPI metrics.
 
         The database records no order lines, deliveries, pick errors, rework
-        or labour and equipment hours, so none of these can be measured. Each
-        is None, with the reason in `note`, never a stand-in number.
+        or labour hours, so these are not measured. Equipment assignments are
+        recorded, but this stub does not read them yet. Each value is None,
+        with the reason in `note`, never a stand-in number.
         """
         return KPIMetrics(
             timestamp=datetime.now(),
@@ -1245,7 +1246,10 @@ class OperationsActionTools:
             utilization={"equipment": None, "labor": None},
             productivity={"picks_per_hour": None, "moves_per_hour": None},
             quality_metrics={"error_rate": None, "rework_rate": None},
-            note="n/a: no order, delivery, pick-error or labour-hours data recorded",
+            note=(
+                "n/a: no order, delivery, pick-error or labour-hours data recorded; "
+                "equipment assignments are not read here yet"
+            ),
         )
 
     async def _publish_to_kafka(self, metrics: KPIMetrics) -> bool:

@@ -2,10 +2,12 @@
 """Pick accuracy and the KPIs around it must be measured or shown as n/a.
 
 Nothing in the database records pick errors, labour hours, order lines or
-deliveries, yet four functions returned fixed numbers for them (pick accuracy
-98.5%, 99.5% and 0.98, among others). This calls each of those functions and
-checks that every such value is None, and that the operations agent's answer
-and the context it gives the model say "n/a" with a reason instead.
+deliveries, yet four unwired stubs hard-coded figures for them (pick accuracy
+98.5%, 99.5% and 0.98, among others). This calls each stub and checks that
+every such figure is None with a reason, and that the legacy operations agent's
+fallback answer and the context it gives the model say "n/a" with the reason.
+It also checks that GET /api/v1/metrics publishes no pick accuracy: the gauge
+was registered at import, nothing set it, and it was served as 0.0.
 
 Runs offline in about a second: no LLM, database, Redis or torch.
 """
@@ -19,6 +21,7 @@ from src.api.agents.operations.operations_agent import (
     OperationsQuery,
 )
 from src.api.services.mcp.adapters.wms_adapter import WMSAdapter
+from src.api.services.monitoring.metrics import get_metrics_response
 from src.retrieval.caching.cache_integration import CachedQueryProcessor
 
 _LOOP = asyncio.new_event_loop()  # own loop, so the result does not depend on test order
@@ -32,20 +35,24 @@ agent = OperationsCoordinationAgent
 def test_no_fixed_kpi_numbers():
     workforce = agent._simulate_workforce_data(None)
     kpis = asdict(_LOOP.run_until_complete(OperationsActionTools._generate_current_kpis(None)))
+    cache = _LOOP.run_until_complete(
+        CachedQueryProcessor._generate_workforce_data(None)
+    )["productivity_metrics"]
+    wms = _LOOP.run_until_complete(
+        WMSAdapter._get_warehouse_metrics(None, date_from="2026-12-01", date_to="2026-12-07")
+    )
     sources = {
         "operations_agent workforce": workforce["productivity_metrics"],
-        "cache warming workforce": _LOOP.run_until_complete(
-            CachedQueryProcessor._generate_workforce_data(None)
-        )["productivity_metrics"],
-        "wms get_warehouse_metrics": _LOOP.run_until_complete(
-            WMSAdapter._get_warehouse_metrics(None, date_from="2026-12-01", date_to="2026-12-07")
-        )["data"]["metrics"],
-        **{f"publish_kpis {group}": kpis[group] for group in
-           ("throughput", "sla_metrics", "utilization", "productivity", "quality_metrics")},
+        "cache warming workforce": cache,
+        "wms get_warehouse_metrics": wms["data"]["metrics"],
+        **{f"publish_kpis {k}": v for k, v in kpis.items() if isinstance(v, dict)},
     }
     numbers = {f"{src}: {key}": value for src, values in sources.items()
                for key, value in values.items() if value is not None and key != "reason"}
     assert numbers == {}
+    assert kpis["note"]
+    assert wms["data"]["reason"]
+    assert cache["reason"]
 
     context = agent._build_retrieved_context(None, {"workforce_info": workforce})
     answer = agent._generate_fallback_response(
@@ -56,3 +63,6 @@ def test_no_fixed_kpi_numbers():
     for text in (context, answer):
         assert "Accuracy rate: n/a (no pick-error or labour-hours data recorded)" in text
         assert "None" not in text and "98.5" not in text
+
+    # What GET /api/v1/metrics serves.
+    assert b"pick_accuracy" not in get_metrics_response().body

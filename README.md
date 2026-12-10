@@ -233,8 +233,10 @@ pytest
 
 Covers the SQLite retrieval layer (including the PostgreSQL-idiom translation
 shim), the ChromaDB vector retriever, agent routing, the inventory agent
-against a real database file, the demo's forecasting metrics, and that four
-stub functions return no fixed pick accuracy or KPI numbers.
+against a real database file, the demo's forecasting metrics, and that the
+pick accuracy and the rate and KPI figures four unwired stubs hard-coded are
+now None. The metrics endpoint (`GET /api/v1/metrics`) no longer publishes a
+pick accuracy; it used to serve one that nothing set, as 0.0.
 
 These counts can be checked:
 
@@ -245,7 +247,7 @@ These counts can be checked:
 | 19 tools over MCP | `pytest tests/test_mcp_tool_count.py -s` | the 19 names, by adapter |
 | A PDF with no text is flagged for review and left unread | `pytest tests/test_scanned_pdf.py` | one test: the function the upload route schedules, run on a PDF with no text, with no key |
 | The demo's MAPE is the Train button's hold-out MAPE | `pytest tests/test_demo_mape.py` | three tests: seeded scores match a Train run on the same rows, nothing is shown before training, the forecast repeats |
-| Four stub functions no longer return fixed pick accuracy or KPI numbers | `pytest tests/test_no_made_up_kpis.py` | one test: the four functions that returned fixed figures (98.5%, 99.5%, 0.98 and others) return None, and the operations answer shows n/a with the reason |
+| Four unwired stubs no longer hard-code pick accuracy, pick and pack rates or KPI figures | `pytest tests/test_no_made_up_kpis.py` | one test: the 20 figures those stubs hard-coded (98.5%, 99.5%, 0.98 and others) are None, and the legacy operations agent's fallback answer and model context show n/a with the reason. `GET /api/v1/metrics` carries no pick accuracy. Headcounts in two of the stubs are still fixed. |
 
 The tool count reads the adapter source; it does not start the app.
 
