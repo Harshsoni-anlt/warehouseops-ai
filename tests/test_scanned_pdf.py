@@ -128,3 +128,16 @@ def test_pdf_with_no_text_or_no_fields_is_flagged(tmp_path, monkeypatch):
     assert results["validation"] == {"decision": "REVIEW_REQUIRED", "overall_score": 2.5}
     assert results["routing"]["human_review_required"] is True
     assert results["routing"]["routing_reason"] == "Text read, but no fields could be identified"
+
+    # Placeholder results must say so, or the page shows their made-up reason as real.
+    from src.api.agents.document.action_tools import DocumentActionTools
+
+    real_tools = DocumentActionTools()
+    real_tools.use_database = False
+    real_tools.document_statuses = {"doc-1": {"stages": []}}
+
+    async def placeholder(document_id):
+        return real_tools._create_mock_data_response("document_not_found")
+
+    monkeypatch.setattr(real_tools, "_get_extraction_data", placeholder)
+    assert asyncio.run(real_tools.extract_document_data("doc-1"))["is_mock"] is True

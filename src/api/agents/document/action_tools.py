@@ -906,6 +906,7 @@ class DocumentActionTools:
                 "processing_stages": extraction_data.get("stages", []),
                 "quality_score": extraction_data.get("quality_score"),
                 "routing_decision": extraction_data.get("routing_decision"),
+                "is_mock": extraction_data.get("is_mock", False),
             }
 
         except Exception as e:
