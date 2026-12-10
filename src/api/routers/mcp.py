@@ -148,18 +148,19 @@ async def get_mcp_status():
         discovery_sources = len(tool_discovery.discovery_sources)
         is_running = tool_discovery._running
 
+        # Report only what this process holds: whether discovery is running and
+        # which services were created (tool routing is not). Nothing here measures
+        # whether an agent can answer, which needs a model.
         return {
-            "status": "operational",
+            "status": "running" if is_running else "stopped",
             "tool_discovery": {
                 "discovered_tools": discovered_tools,
                 "discovery_sources": discovery_sources,
                 "is_running": is_running,
             },
             "services": {
-                "tool_discovery": "operational",
-                "tool_binding": "operational",
-                "tool_routing": "operational",
-                "tool_validation": "operational",
+                name: "initialised" if service is not None else "not initialised"
+                for name, service in services.items()
             },
         }
     except Exception as e:
@@ -283,38 +284,27 @@ async def get_mcp_agents():
         safety_tools = [t for t in tools if 'safety' in t.get('source', '').lower() or t.get('category') == 'SAFETY']
         forecasting_tools = [t for t in tools if 'forecasting' in t.get('source', '').lower() or t.get('category') == 'FORECASTING']
         
+        def agent(source: str, agent_tools: list) -> Dict[str, Any]:
+            # Whether this agent's adapter is registered with tool discovery, and how
+            # many tools discovery holds from it. Not whether the agent can answer.
+            registered = source in tool_discovery.discovery_sources
+            return {
+                "status": "MCP adapter registered" if registered else "no MCP adapter",
+                "mcp_enabled": registered,
+                "tools_available": len(agent_tools) > 0,
+                "tool_count": len(agent_tools),
+            }
+
         return {
             "agents": {
-                "equipment": {
-                    "status": "operational",
-                    "mcp_enabled": True,
-                    "tools_available": len(equipment_tools) > 0,
-                    "tool_count": len(equipment_tools),
-                },
-                "operations": {
-                    "status": "operational",
-                    "mcp_enabled": True,
-                    "tools_available": len(operations_tools) > 0,
-                    "tool_count": len(operations_tools),
-                },
-                "safety": {
-                    "status": "operational",
-                    "mcp_enabled": True,
-                    "tools_available": len(safety_tools) > 0,
-                    "tool_count": len(safety_tools),
-                },
-                "forecasting": {
-                    "status": "operational",
-                    "mcp_enabled": True,
-                    "tools_available": len(forecasting_tools) > 0,
-                    "tool_count": len(forecasting_tools),
-                },
+                "equipment": agent("equipment_asset_tools", equipment_tools),
+                "operations": agent("operations_action_tools", operations_tools),
+                "safety": agent("safety_action_tools", safety_tools),
+                "forecasting": agent("forecasting_action_tools", forecasting_tools),
                 "document": {
-                    "status": "operational",
-                    "mcp_enabled": False,  # Document uses direct API, not MCP adapter
-                    "tools_available": True,
-                    "tool_count": 5,  # Document has 5 tools via API
-                    "note": "Document processing uses direct API endpoints"
+                    "status": "no MCP adapter",
+                    "mcp_enabled": False,
+                    "note": "Document processing uses direct API endpoints, not MCP tools",
                 },
             }
         }

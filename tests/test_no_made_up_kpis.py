@@ -9,23 +9,30 @@ fallback answer and the context it gives the model say "n/a" with the reason.
 It also checks that GET /api/v1/metrics publishes no pick accuracy: the gauge
 was registered at import, nothing set it, and it was served as 0.0. Seven more
 gauges were served the same way, so a second test checks that the endpoint
-serves no warehouse_ sample at all, and a third that the Documentation page
-quotes none of the speed-up figures nothing in this repo measures, nor the
-tool and agent counts carried over from upstream.
+serves no warehouse_ sample at all, and that the MCP agents and status
+endpoints derive every status and tool count from what is registered. A third
+checks that the Documentation page quotes none of the speed-up figures nothing
+in this repo measures, nor the tool and agent counts carried over from
+upstream, that no page calls the app production-ready, and that it does not
+say a guardrails setting is enabled when that setting falls back.
 
 Runs offline in about a second: no LLM, database, Redis or torch.
 """
 
 import asyncio
+import re
 from dataclasses import asdict
 from pathlib import Path
+from types import SimpleNamespace
 
 from src.api.agents.operations.action_tools import OperationsActionTools
 from src.api.agents.operations.operations_agent import (
     OperationsCoordinationAgent,
     OperationsQuery,
 )
+from src.api.routers import mcp
 from src.api.services.mcp.adapters.wms_adapter import WMSAdapter
+from src.api.services.mcp.tool_discovery import ToolDiscoveryService
 from src.api.services.monitoring.metrics import get_metrics_response
 from src.retrieval.caching.cache_integration import CachedQueryProcessor
 
@@ -90,15 +97,49 @@ def test_metrics_endpoint_serves_no_unset_gauges():
               for line in body.splitlines() if line.startswith("warehouse_")}
     assert served == set()
 
+    # GET /api/v1/mcp/agents and /api/v1/mcp/status served "operational" for every
+    # agent, the framework and four services as literals, and a tool count of 5 for
+    # Document, which has no MCP adapter. Register one empty safety adapter, leave
+    # discovery stopped: only safety may claim an adapter, nothing a tool or a running
+    # service.
+    discovery = ToolDiscoveryService()
+    _LOOP.run_until_complete(discovery.register_discovery_source(
+        "safety_action_tools", SimpleNamespace(tools={}), "mcp_adapter"))
+    saved, mcp._mcp_services = mcp._mcp_services, {
+        "tool_discovery": discovery, "tool_binding": None, "tool_routing": None, "tool_validation": None}
+    try:
+        agents = _LOOP.run_until_complete(mcp.get_mcp_agents())["agents"]
+        status = _LOOP.run_until_complete(mcp.get_mcp_status())
+    finally:
+        mcp._mcp_services = saved
+    assert agents["safety"]["status"] == "MCP adapter registered" and agents["safety"]["mcp_enabled"]
+    assert {n for n, a in agents.items() if a["status"] != "no MCP adapter"} == {"safety"}
+    assert [n for n, a in agents.items() if n != "safety" and a["mcp_enabled"]] == []
+    assert [n for n, a in agents.items() if a.get("tool_count")] == []
+    assert status["status"] == "stopped"
+    assert status["services"] == {"tool_discovery": "initialised", "tool_binding": "not initialised",
+                                  "tool_routing": "not initialised", "tool_validation": "not initialised"}
+
 
 def test_documentation_quotes_no_unmeasured_figures():
     # Speed-up figures carried over from upstream; nothing in this repo measures them.
     # Tool and agent counts also came from upstream, and nothing kept them in step with
     # the code: the planner routes to six agents, not five, and of the per-agent tool
     # counts only forecasting's matched what the app registers over MCP.
-    page = (Path(__file__).resolve().parent.parent
-            / "src/ui/web/src/pages/Documentation.tsx").read_text()
+    pages = Path(__file__).resolve().parent.parent / "src/ui/web/src/pages"
+    page = (pages / "Documentation.tsx").read_text()
     figures = ["by 95%", "50-90%", "50-80%", "95% reduction", "100-200ms",
                "34+", "5 Agents", "5 Specialized Agents",
-               "8 tools for", "7 tools for", "6 tools for", "5 tools for"]
+               "8 tools for", "7 tools for", "6 tools for", "5 tools for",
+               # the forecast is a 30-day heuristic, and there is no OCR or vision model
+               "Demand forecasting with 4 scikit-learn models", "70B vision model"]
     assert [f for f in figures if f in page] == []
+    # "Production Ready" chips and banners came from upstream too. The README's own
+    # limits say SQLite is wrong for concurrent production load. Checked on every page.
+    claims = {p.name: re.findall(r"production[- ](?:ready|grade)", p.read_text(), re.I)
+              for p in sorted(pages.glob("*.tsx"))}
+    assert {name: found for name, found in claims.items() if found} == {}
+    # The guardrails SDK looks for its config in src/data/config/guardrails, which does
+    # not exist, so USE_NEMO_GUARDRAILS_SDK=true falls back to pattern matching.
+    if not (pages.parents[3] / "data/config/guardrails").exists():
+        assert "Enabled via <code>USE_NEMO_GUARDRAILS_SDK" not in page

@@ -118,10 +118,11 @@ const Analytics: React.FC = () => {
               <PieChart>
                 <Pie
                   data={equipmentStatusData}
+                  nameKey="status"
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={({ status, percent }) => `${status} ${(percent * 100).toFixed(0)}%`}
+                  label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
                   outerRadius={80}
                   fill="#6366F1"
                   dataKey="count"
@@ -132,6 +133,7 @@ const Analytics: React.FC = () => {
                   ))}
                 </Pie>
                 <Tooltip />
+                <Legend formatter={(value) => <span style={{ color: '#334155' }}>{value}</span>} />
               </PieChart>
             </ResponsiveContainer>
           </Paper>

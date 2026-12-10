@@ -96,12 +96,13 @@ interface MCPTool {
 
 interface MCPStatus {
   status: string;
-  tool_discovery: {
+  error?: string;
+  tool_discovery?: {
     discovered_tools: number;
     discovery_sources: number;
     is_running: boolean;
   };
-  services: {
+  services?: {
     tool_discovery: string;
     tool_binding: string;
     tool_routing: string;
@@ -1107,9 +1108,9 @@ const EnhancedMCPTestingPanel: React.FC = () => {
           <Card>
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                <CheckCircleIcon color="success" sx={{ mr: 1 }} />
+                <CheckCircleIcon color={performanceMetrics.totalExecutions ? 'success' : 'disabled'} sx={{ mr: 1 }} />
                 <Box>
-                  <Typography variant="h6">{performanceMetrics.successRate.toFixed(1)}%</Typography>
+                  <Typography variant="h6">{performanceMetrics.totalExecutions ? `${performanceMetrics.successRate.toFixed(1)}%` : 'n/a'}</Typography>
                   <Typography variant="body2" color="text.secondary">Success Rate</Typography>
                 </Box>
               </Box>
@@ -1122,7 +1123,7 @@ const EnhancedMCPTestingPanel: React.FC = () => {
               <Box sx={{ display: 'flex', alignItems: 'center' }}>
                 <SpeedIcon color="info" sx={{ mr: 1 }} />
                 <Box>
-                  <Typography variant="h6">{performanceMetrics.averageExecutionTime.toFixed(0)}ms</Typography>
+                  <Typography variant="h6">{performanceMetrics.totalExecutions ? `${performanceMetrics.averageExecutionTime.toFixed(0)}ms` : 'n/a'}</Typography>
                   <Typography variant="body2" color="text.secondary">Avg Execution Time</Typography>
                 </Box>
               </Box>
@@ -1135,7 +1136,7 @@ const EnhancedMCPTestingPanel: React.FC = () => {
               <Box sx={{ display: 'flex', alignItems: 'center' }}>
                 <AssessmentIcon color="warning" sx={{ mr: 1 }} />
                 <Box>
-                  <Typography variant="h6">{mcpStatus?.tool_discovery.discovered_tools || 0}</Typography>
+                  <Typography variant="h6">{mcpStatus?.tool_discovery?.discovered_tools ?? 'n/a'}</Typography>
                   <Typography variant="body2" color="text.secondary">Available Tools</Typography>
                 </Box>
               </Box>
@@ -1167,22 +1168,24 @@ const EnhancedMCPTestingPanel: React.FC = () => {
                   <Grid container spacing={2}>
                     {Object.entries(agentsStatus.agents || {}).map(([agentName, agentInfo]: [string, any]) => (
                       <Grid item xs={12} sm={6} md={4} key={agentName}>
-                        <Paper sx={{ p: 2, bgcolor: agentInfo.status === 'operational' ? 'success.light' : 'error.light' }}>
+                        <Paper sx={{ p: 2, bgcolor: agentInfo.mcp_enabled ? 'success.light' : 'action.hover' }}>
                           <Typography variant="subtitle1" fontWeight="bold" sx={{ textTransform: 'capitalize' }}>
                             {agentName}
                           </Typography>
                           <Chip 
                             label={agentInfo.status} 
-                            color={agentInfo.status === 'operational' ? 'success' : 'error'}
+                            color={agentInfo.mcp_enabled ? 'success' : 'default'}
                             size="small"
                             sx={{ mt: 1, mb: 1 }}
                           />
                           <Typography variant="body2">
                             MCP Enabled: {agentInfo.mcp_enabled ? 'Yes' : 'No'}
                           </Typography>
-                          <Typography variant="body2">
-                            Tools Available: {agentInfo.tool_count || 0}
-                          </Typography>
+                          {agentInfo.tool_count !== undefined && (
+                            <Typography variant="body2">
+                              Tools Available: {agentInfo.tool_count}
+                            </Typography>
+                          )}
                           {agentInfo.note && (
                             <Typography variant="caption" color="text.secondary">
                               {agentInfo.note}
@@ -1207,35 +1210,41 @@ const EnhancedMCPTestingPanel: React.FC = () => {
                 {mcpStatus ? (
                   <Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                      <CheckCircleIcon color="success" sx={{ mr: 1 }} />
+                      <CheckCircleIcon color={mcpStatus.status === 'running' ? 'success' : 'disabled'} sx={{ mr: 1 }} />
                       <Typography variant="body1">
                         Status: <strong>{mcpStatus.status}</strong>
                       </Typography>
                     </Box>
                     
-                    <Typography variant="body2" gutterBottom>
-                      <strong>Tool Discovery:</strong>
-                    </Typography>
-                    <Typography variant="body2" sx={{ ml: 2 }}>
-                      • Discovered Tools: {mcpStatus.tool_discovery.discovered_tools}
-                    </Typography>
-                    <Typography variant="body2" sx={{ ml: 2 }}>
-                      • Discovery Sources: {mcpStatus.tool_discovery.discovery_sources}
-                    </Typography>
-                    <Typography variant="body2" sx={{ ml: 2 }}>
-                      • Running: {mcpStatus.tool_discovery.is_running ? 'Yes' : 'No'}
-                    </Typography>
+                    {mcpStatus.tool_discovery ? (
+                      <>
+                        <Typography variant="body2" gutterBottom>
+                          <strong>Tool Discovery:</strong>
+                        </Typography>
+                        <Typography variant="body2" sx={{ ml: 2 }}>
+                          • Discovered Tools: {mcpStatus.tool_discovery.discovered_tools}
+                        </Typography>
+                        <Typography variant="body2" sx={{ ml: 2 }}>
+                          • Discovery Sources: {mcpStatus.tool_discovery.discovery_sources}
+                        </Typography>
+                        <Typography variant="body2" sx={{ ml: 2 }}>
+                          • Running: {mcpStatus.tool_discovery.is_running ? 'Yes' : 'No'}
+                        </Typography>
+                      </>
+                    ) : (
+                      <Typography variant="body2" color="error">{mcpStatus.error}</Typography>
+                    )}
                     
                     <Divider sx={{ my: 2 }} />
                     
                     <Typography variant="body2" gutterBottom>
                       <strong>Services:</strong>
                     </Typography>
-                    {Object.entries(mcpStatus.services).map(([service, status]) => (
+                    {Object.entries(mcpStatus.services ?? {}).map(([service, status]) => (
                       <Box key={service} sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
                         <Chip 
                           label={status} 
-                          color={status === 'operational' ? 'success' : 'error'}
+                          color={status === 'initialised' ? 'success' : 'default'}
                           size="small"
                           sx={{ mr: 1 }}
                         />

@@ -23,7 +23,7 @@ const TopBar: React.FC<TopBarProps> = ({
   warehouse, role, connections, onWarehouseChange, onRoleChange,
 }) => {
   const services = [
-    { key: 'LLM (Groq)', ok: connections.nim },
+    { key: 'LLM', ok: connections.nim },
     { key: 'Database', ok: connections.db },
     { key: 'Vector store', ok: connections.milvus },
   ];

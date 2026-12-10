@@ -220,7 +220,6 @@ const DeploymentGuide: React.FC = () => {
         </Typography>
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 3 }}>
           <Chip label="Docker" color="primary" />
-          <Chip label="Production Ready" color="success" />
           <Chip label="Monitoring" color="warning" />
         </Box>
       </Box>

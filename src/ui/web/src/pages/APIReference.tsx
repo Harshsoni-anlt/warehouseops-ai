@@ -249,7 +249,6 @@ const APIReference: React.FC = () => {
           <Chip label="OpenAPI/Swagger" color="secondary" />
           <Chip label="JWT Authentication" color="info" />
           <Chip label="Real-time" color="warning" />
-          <Chip label="Production Ready" color="success" />
         </Box>
       </Box>
 

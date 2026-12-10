@@ -317,7 +317,6 @@ const ArchitectureDiagrams: React.FC = () => {
           <Chip label="Data Flow" color="secondary" />
           <Chip label="Agent Interactions" color="info" />
           <Chip label="MCP Framework" color="warning" />
-          <Chip label="Production Ready" color="success" />
         </Box>
       </Box>
 

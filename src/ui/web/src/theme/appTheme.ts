@@ -248,7 +248,7 @@ export const appTheme = createTheme({
           '& .MuiTableCell-head': {
             backgroundColor: SLATE[50], color: MUTED, fontWeight: 700,
             fontSize: '0.6875rem', textTransform: 'uppercase', letterSpacing: '0.06em',
-            borderBottom: `1px solid ${BORDER}`, paddingBlock: 10, whiteSpace: 'nowrap',
+            borderBottom: `1px solid ${BORDER}`, paddingBlock: 10,
           },
         },
       },

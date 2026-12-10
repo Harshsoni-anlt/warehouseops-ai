@@ -95,37 +95,37 @@ const MCPIntegrationGuide: React.FC = () => {
       name: "MCP Server",
       description: "Tool registration, discovery, and execution with full protocol compliance",
       features: ["Tool Registration", "Protocol Compliance", "Error Handling", "Health Monitoring"],
-      status: "✅ Production Ready"
+      status: "In code, not wired in"
     },
     {
       name: "MCP Client", 
       description: "Multi-server communication with HTTP and WebSocket support",
       features: ["Multi-Server Communication", "HTTP/WebSocket Support", "Resource Access", "Prompt Management"],
-      status: "✅ Production Ready"
+      status: "In code, not wired in"
     },
     {
       name: "Tool Discovery Service",
       description: "Automatic tool discovery and registration system with intelligent search",
       features: ["Dynamic Registration", "Intelligent Search", "Tool Metadata", "Health Checks"],
-      status: "✅ Production Ready"
+      status: "✅ Implemented"
     },
     {
       name: "Tool Binding Service",
       description: "Intelligent tool binding and execution framework with multiple strategies",
       features: ["Context-Aware Binding", "Multiple Strategies", "Execution Planning", "Performance Optimization"],
-      status: "✅ Production Ready"
+      status: "In code, not wired in"
     },
     {
       name: "Tool Routing Service",
       description: "Advanced routing and tool selection logic with context awareness",
       features: ["Performance Routing", "Accuracy Routing", "Cost Routing", "Latency Routing"],
-      status: "✅ Production Ready"
+      status: "In code, not wired in"
     },
     {
       name: "Service Discovery Registry",
       description: "Centralized service discovery and health monitoring",
       features: ["Service Registry", "Health Monitoring", "Load Balancing", "Failover"],
-      status: "✅ Production Ready"
+      status: "In code, not wired in"
     }
   ];
 
@@ -180,7 +180,6 @@ const MCPIntegrationGuide: React.FC = () => {
         </Typography>
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 3 }}>
           <Chip label="Phase 3 Complete" color="success" />
-          <Chip label="Production Ready" color="success" />
           <Chip label="Dynamic Tool Discovery" color="primary" />
           <Chip label="Multi-Server Communication" color="secondary" />
           <Chip label="Advanced Routing" color="info" />

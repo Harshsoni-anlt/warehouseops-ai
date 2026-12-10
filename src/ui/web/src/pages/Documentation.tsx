@@ -128,7 +128,7 @@ const Documentation: React.FC = () => {
     {
       step: 3,
       title: "Add a Groq API key (optional)",
-      description: "Free, no credit card. Everything except the assistant and document extraction works without one.",
+      description: "Free, no credit card. Without a key, the pages that read the database work. The assistant and document extraction need this key, or Ollama (step 5).",
       code: "# in .env\nGROQ_API_KEY=gsk_your_key_here"
     },
     {
@@ -149,7 +149,7 @@ const Documentation: React.FC = () => {
     {
       name: "Multi-Agent System",
       description: "Planner/Router + specialized agents (Inventory, Equipment, Operations, Safety, Forecasting, Document)",
-      status: "✅ Production Ready",
+      status: "✅ Implemented",
       icon: <ArchitectureIcon />
     },
     {
@@ -161,7 +161,7 @@ const Documentation: React.FC = () => {
     {
       name: "MCP Framework",
       description: "Model Context Protocol with dynamic tool discovery and execution",
-      status: "✅ Production Ready",
+      status: "✅ Implemented",
       icon: <BuildIcon />
     },
     {
@@ -190,26 +190,26 @@ const Documentation: React.FC = () => {
     },
     {
       name: "Document Processing",
-      description: "6-stage the guardrails layer pipeline with Llama Groq Llama 3.3 70B vision model",
-      status: "✅ Production Ready",
+      description: "Text extraction with pdfplumber, then one LLM call pulls vendor, dates, totals and line items. No OCR in this build.",
+      status: "✅ Implemented",
       icon: <ArticleIcon />
     },
     {
       name: "Demand Forecasting",
-      description: "Demand forecasting with 4 scikit-learn models, scored on held-out history",
-      status: "✅ Production Ready",
+      description: "Forecast: mean of the last 30 days with outbound demand, times a seasonal factor. Four scikit-learn models are trained and scored on held-out history; they do not produce the forecast.",
+      status: "Heuristic forecast",
       icon: <SpeedIcon />
     },
     {
       name: "NeMo Guardrails",
       description: "Content safety, security, and compliance protection for LLM inputs/outputs",
-      status: "✅ Production Ready",
+      status: "Configured, lightly tested",
       icon: <SecurityIcon />
     },
     {
       name: "Security & RBAC",
       description: "JWT authentication with 5 user roles",
-      status: "✅ Production Ready",
+      status: "✅ Implemented",
       icon: <SecurityIcon />
     }
   ];
@@ -346,7 +346,6 @@ const Documentation: React.FC = () => {
           A comprehensive guide for developers taking this reference architecture-aligned WarehouseOps AI to the next level.
         </Typography>
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 3 }}>
-          <Chip label="Production Ready" color="success" />
           <Chip label="LLM inference" color="primary" />
           <Chip label="MCP Framework" color="secondary" />
           <Chip label="Multi-Agent" color="info" />
@@ -358,7 +357,7 @@ const Documentation: React.FC = () => {
       {/* Quick Start Alert */}
       <Alert severity="info" sx={{ mb: 4 }}>
         <AlertTitle>🚀 Quick Start</AlertTitle>
-        This system is production-ready with comprehensive documentation. Follow the quick start guide below to get up and running in minutes.
+        It runs on one laptop with SQLite, which is not built for concurrent production load. Follow the quick start guide below to get it running.
       </Alert>
 
       {/* Quick Start Section */}
@@ -467,7 +466,7 @@ const Documentation: React.FC = () => {
                 <ListItem sx={{ py: 0 }}>
                   <ListItemText 
                     primary="Document Processing Pipeline" 
-                    secondary="Upload, text extraction, LLM field extraction, indexing, quality check, routing"
+                    secondary="Upload, text extraction, LLM field extraction, quality check, routing"
                   />
                 </ListItem>
                 <ListItem sx={{ py: 0 }}>
@@ -544,144 +543,32 @@ const Documentation: React.FC = () => {
         <AccordionDetails>
           <Box sx={{ mb: 3 }}>
             <Typography variant="h5" gutterBottom>
-              📄 6-Stage Document Processing Pipeline
+              📄 Document Processing
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
-              The system implements a comprehensive document processing pipeline using local models for warehouse document understanding, 
-              from PDF decomposition to intelligent routing based on quality scores.
+              Text extraction with pdfplumber, then one LLM call pulls vendor, dates, totals and line items. No OCR in this build.
+              A rule then scores the result: a document with fields found is approved, anything else is flagged for review.
             </Typography>
           </Box>
-
-          <Grid container spacing={3}>
-            <Grid item xs={12} md={6}>
-              <Card variant="outlined" sx={{ height: '100%' }}>
-                <CardContent>
-                  <Typography variant="h6" gutterBottom color="primary">
-                    Stage 1: Document Preprocessing
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 2 }}>
-                    <strong>Model:</strong> text extraction (the guardrails layer)
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    PDF decomposition and image extraction with layout-aware processing for optimal document structure understanding.
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <Card variant="outlined" sx={{ height: '100%' }}>
-                <CardContent>
-                  <Typography variant="h6" gutterBottom color="primary">
-                    Stage 2: Intelligent OCR
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 2 }}>
-                    <strong>Model:</strong> pdfplumber text extraction + Groq LLM
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Fast, accurate text extraction with layout awareness, preserving spatial relationships and document structure.
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <Card variant="outlined" sx={{ height: '100%', bgcolor: 'success.light', color: 'success.contrastText' }}>
-                <CardContent>
-                  <Typography variant="h6" gutterBottom>
-                    Stage 3: Small LLM Processing ⭐
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 2 }}>
-                    <strong>Model:</strong> Llama Groq Llama 3.3 70B (the guardrails layer)
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 2 }}>
-                    <strong>Features:</strong>
-                  </Typography>
-                  <List dense>
-                    <ListItem sx={{ py: 0 }}>
-                      <ListItemText primary="Native vision understanding" />
-                    </ListItem>
-                    <ListItem sx={{ py: 0 }}>
-                      <ListItemText primary="OCRBench v2 leader for document understanding" />
-                    </ListItem>
-                    <ListItem sx={{ py: 0 }}>
-                      <ListItemText primary="Specialized for invoice/receipt/BOL processing" />
-                    </ListItem>
-                  </List>
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <Card variant="outlined" sx={{ height: '100%' }}>
-                <CardContent>
-                  <Typography variant="h6" gutterBottom color="primary">
-                    Stage 4: Embedding & Indexing
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 2 }}>
-                    <strong>Model:</strong> sentence-transformers/all-MiniLM-L6-v2 (local, 384-dim)
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Vector embeddings generation for semantic search and intelligent document indexing with GPU acceleration.
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <Card variant="outlined" sx={{ height: '100%' }}>
-                <CardContent>
-                  <Typography variant="h6" gutterBottom color="primary">
-                    Stage 5: Large LLM Judge
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 2 }}>
-                    <strong>Model:</strong> Llama 3.3 70B (Groq)
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Comprehensive quality validation with 4 evaluation criteria: completeness, accuracy, compliance, and quality scoring.
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <Card variant="outlined" sx={{ height: '100%' }}>
-                <CardContent>
-                  <Typography variant="h6" gutterBottom color="primary">
-                    Stage 6: Intelligent Routing
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 2 }}>
-                    <strong>System:</strong> Quality-based routing decisions
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Smart routing based on quality scores and business rules to determine document processing workflow and next actions.
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-          </Grid>
 
           <Box sx={{ mt: 4 }}>
             <Typography variant="h6" gutterBottom>
               🔧 Technical Implementation Details
             </Typography>
             <Grid container spacing={2}>
-              <Grid item xs={12} md={4}>
+              <Grid item xs={12} md={6}>
                 <Card variant="outlined">
                   <CardContent>
                     <Typography variant="subtitle1" gutterBottom>API Integration</Typography>
-                    <Typography variant="body2">the LLM inference API with automatic fallback to mock implementations for development</Typography>
+                    <Typography variant="body2">If the LLM call fails, the document keeps a raw-text preview and is flagged for review.</Typography>
                   </CardContent>
                 </Card>
               </Grid>
-              <Grid item xs={12} md={4}>
+              <Grid item xs={12} md={6}>
                 <Card variant="outlined">
                   <CardContent>
                     <Typography variant="subtitle1" gutterBottom>Error Handling</Typography>
-                    <Typography variant="body2">Graceful degradation with comprehensive error recovery and retry mechanisms</Typography>
-                  </CardContent>
-                </Card>
-              </Grid>
-              <Grid item xs={12} md={4}>
-                <Card variant="outlined">
-                  <CardContent>
-                    <Typography variant="subtitle1" gutterBottom>Performance</Typography>
-                    <Typography variant="body2">Optimized for warehouse document types with fast processing and high accuracy</Typography>
+                    <Typography variant="body2">The LLM call is tried up to three times; a document stuck for 200 seconds is marked failed.</Typography>
                   </CardContent>
                 </Card>
               </Grid>
@@ -704,14 +591,13 @@ const Documentation: React.FC = () => {
               🛡️ Content Safety & Compliance Protection
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
-              The system implements <strong>programmable guardrails</strong> with dual implementation support:
-              <strong> NeMo Guardrails SDK</strong> (with Colang) for intelligent validation and <strong>pattern-based matching</strong> 
-              as a fast fallback. All user inputs and AI responses are validated to ensure safe and compliant interactions.
+              The system validates every user input and AI response with <strong>pattern-based matching</strong>.
+              A <strong>NeMo Guardrails SDK</strong> (Colang) path exists but currently falls back to pattern matching; see Implementation below.
             </Typography>
-            <Alert severity="success" sx={{ mb: 3 }}>
-              <AlertTitle>✅ Production Ready</AlertTitle>
+            <Alert severity="info" sx={{ mb: 3 }}>
+              <AlertTitle>Configured, lightly tested</AlertTitle>
               <Typography variant="body2">
-                • Dual implementation: SDK (Colang) + Pattern-based fallback<br/>
+                • Pattern-based matching; the SDK path currently falls back to it<br/>
                 • 88 protection patterns across 5 categories<br/>
                 • Real-time input/output validation<br/>
                 • Automatic fallback on errors<br/>
@@ -795,8 +681,8 @@ const Documentation: React.FC = () => {
                 <CardContent>
                   <Typography variant="subtitle1" gutterBottom>NeMo Guardrails SDK</Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Intelligent, programmable guardrails using 's official SDK with Colang configuration. 
-                    Enabled via <code>USE_NEMO_GUARDRAILS_SDK=true</code> environment variable.
+                    Programmable guardrails using the official SDK with Colang configuration. 
+                    Not active in this build: with <code>USE_NEMO_GUARDRAILS_SDK=true</code> the SDK finds no config folder and falls back to pattern matching.
                   </Typography>
                 </CardContent>
               </Card>
@@ -1229,10 +1115,10 @@ const Documentation: React.FC = () => {
         <AccordionDetails>
           <Box sx={{ mb: 3 }}>
             <Typography variant="h5" gutterBottom>
-              🎯 Current State: Production-Ready Foundation
+              🎯 Current State
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
-              This WarehouseOps AI represents a <strong>production-grade implementation</strong> of 's AI Blueprint architecture. 
+              This WarehouseOps AI is an implementation of an AI Blueprint reference architecture. 
               We've successfully built a multi-agent system with comprehensive tooling, advanced reasoning capabilities, and enterprise-grade security.
             </Typography>
             <Alert severity="success" sx={{ mb: 3 }}>
@@ -1241,13 +1127,13 @@ const Documentation: React.FC = () => {
                 • Multi-agent orchestration with LangGraph + MCP integration<br/>
                 • <strong>Specialized Agents:</strong> Inventory, Equipment, Operations, Safety, Forecasting, Document<br/>
                 • <strong>Action tools</strong> across all agents<br/>
-                • LLM inference integration (Llama 3.3 Nemotron Super 49B + MiniLM + Vision models)<br/>
-                • <strong>Document Processing:</strong> 6-stage the guardrails layer pipeline with vision models<br/>
-                • <strong>Demand Forecasting:</strong> 4 scikit-learn models on CPU<br/>
+                • LLM inference through Groq (Llama 3.3 70B) or a local Ollama model, with local MiniLM embeddings<br/>
+                • <strong>Document Processing:</strong> pdfplumber text extraction and one LLM call; no OCR<br/>
+                • <strong>Demand Forecasting:</strong> a 30-day heuristic forecast; four scikit-learn models scored on hold-out MAPE<br/>
                 • <strong>NeMo Guardrails:</strong> Content safety and compliance protection<br/>
                 • Advanced reasoning engine with 5 reasoning types<br/>
                 • Hybrid RAG system with SQLite + ChromaDB<br/>
-                • Real-time equipment telemetry and monitoring<br/>
+                • Equipment telemetry read from the database<br/>
                 • Automated reorder recommendations with AI-powered insights<br/>
                 • <strong>Chat System Optimizations (Dec 2024):</strong> Query caching, request deduplication, semantic routing, parallel tool execution, performance monitoring<br/>
                 • Complete security stack with JWT authentication + RBAC (5 user roles)<br/>
@@ -1393,7 +1279,7 @@ const Documentation: React.FC = () => {
               🏗️ Architecture Deep Dive
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
-              This system implements 's AI Blueprint architecture with several key innovations and production-ready patterns.
+              This system implements an AI Blueprint reference architecture with several key innovations.
             </Typography>
           </Box>
 

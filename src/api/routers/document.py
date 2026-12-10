@@ -1218,7 +1218,7 @@ async def _process_document_pipeline(
         # A document with no text is not a success. It used to be scored 4.2/5
         # and auto-approved, which told the reader the extraction had worked.
         extracted_anything = bool(text) and bool(
-            {k: v for k, v in structured.items() if k not in ("note", "document_type") and v}
+            {k: v for k, v in structured.items() if k not in ("note", "document_type", "summary") and v}
         )
         if not text:
             decision, score, routing = "REVIEW_REQUIRED", 1.0, "flag_review"
