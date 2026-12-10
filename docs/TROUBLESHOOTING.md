@@ -53,7 +53,7 @@ GROQ_API_KEY=gsk_...
 
 Then restart the backend. Inventory, equipment, tasks, safety, forecasting and
 the dashboards all work without it — only the assistant and the LLM half of
-document extraction need a key.
+document extraction need a key, or the local Ollama setup below.
 
 To send the assistant's calls to a local Ollama server instead of Groq (the
 README's Quick start lists what still goes online):

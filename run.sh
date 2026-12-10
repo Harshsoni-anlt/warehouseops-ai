@@ -85,6 +85,7 @@ if ! grep -qE '^GROQ_API_KEY=gsk_' .env; then
   echo ""
   echo "    Note: GROQ_API_KEY is not set in .env."
   echo "    Everything except the assistant and document extraction still works."
+  echo "    Those need a key, or a local Ollama model (\"No API key?\" in the README)."
   echo "    Get a free key (no card) at https://console.groq.com/keys and add it:"
   echo "      GROQ_API_KEY=gsk_..."
   echo ""
