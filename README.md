@@ -1,15 +1,9 @@
 # WarehouseOps AI
 
-**A multi-agent warehouse operations assistant that runs entirely on free, open-source infrastructure — no GPU, no managed databases, no paid APIs.**
+**A multi-agent warehouse operations assistant that runs on your own laptop: you ask about stock, equipment and safety in plain language, and it answers from a local SQLite database using a Groq API key.**
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.120+-009688.svg)](https://fastapi.tiangolo.com/)
-[![React](https://img.shields.io/badge/React-19-61dafb.svg)](https://react.dev/)
-
-Ask it operational questions in plain language — *"Which items are below reorder point?"*, *"Where are the Acme Steel Bolts stored?"*, *"Which forklifts are in maintenance?"* — and a planner routes the request to specialist agents that query the live database and answer with grounded results.
-
-Then **upload your own CSV** and it answers about your warehouse instead of the sample one.
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 
 ![WarehouseOps AI walkthrough](docs/demo.gif)
 
@@ -19,18 +13,52 @@ Then **upload your own CSV** and it answers about your warehouse instead of the 
 > rewritten; see [What I changed](#what-i-changed). Upstream attribution is in
 > [NOTICE](NOTICE).
 
-> **Runs on your machine, not a hosted demo.** Two commands and a free API key.
-> Jump to [Quick start](#quick-start).
+## Run it
+
+You need Python 3.11 or newer and Node 18.17 or newer (20 is what the console is developed on).
+
+```bash
+git clone https://github.com/Harshsoni-anlt/warehouseops-ai.git
+cd warehouseops-ai
+./run.sh
+```
+
+The first run creates a virtualenv, installs dependencies, writes a `.env`, and creates and seeds the SQLite database: 16 inventory items, 12 equipment assets, 180 days of stock movements, 40 tasks and 14 safety incidents. It takes a few minutes. After that the API is at http://localhost:8000/docs.
+
+In a second terminal, start the console:
+
+```bash
+./run_frontend.sh
+```
+
+1. Open http://localhost:3001. It opens on the sample warehouse.
+2. With no key, the pages that read the database work. The assistant and document extraction need a key.
+3. Add a [Groq API key](https://console.groq.com/keys) to `.env` as `GROQ_API_KEY=gsk_...`, restart `./run.sh`, and ask *"Which items are below reorder point?"*. The chat shows which agent answered and the terms that routed the question there.
+4. Upload a CSV on the Import Data screen. Switch on "Replace existing ... first" to clear the sample rows for that dataset. Left off, your rows are added to the sample ones.
+
+The code also runs against a local Ollama model with `LLM_PROVIDER=ollama`. That setup, more detail and a `curl` example are in [Quick start](#quick-start).
+
+## Limits
+
+- Routing is rule-based keyword scoring. 29 test cases pin it, 4 of them substring traps such as "bolts" matching `bol`. A question that scores below the threshold on every rule is treated as general chat.
+- The tests check routing, SQL translation, vector search and that the inventory agent reports a missing item as missing. Nothing in the repo measures answer quality or response time.
+- SQLite is one file with one writer. That suits one person on a laptop and is wrong for concurrent load. More in [Known limitations](#known-limitations).
+- With the default `LLM_PROVIDER=groq`, Groq's API receives your question, the database rows fetched to answer it, and the first 6,000 characters of each uploaded document's text. `LLM_PROVIDER=ollama` sends these calls to a local Ollama server instead.
+- Both servers listen on all network interfaces and the console signs in with a default account, so run it on a network you trust.
 
 ---
 
 ## What it actually does
 
+Ask it operational questions in plain language — *"Which items are below reorder point?"*, *"Where are the Acme Steel Bolts stored?"*, *"Which forklifts are in maintenance?"* — and a planner routes the request to specialist agents that query the live database and answer with grounded results.
+
+Then **upload your own CSV** and it answers from your rows, added to the sample ones or replacing them if you switch that on.
+
 | | |
 |---|---|
 | **Ask in plain language** | A LangGraph planner classifies the question and routes it to the inventory, equipment, operations, safety, forecasting or document agent. The chat shows which agent answered and which terms triggered the routing. |
 | **Answers are grounded** | Stock answers come from SQL rows, not from the model. If an item isn't there, it says so instead of inventing a quantity. |
-| **Bring your own data** | Upload a CSV of inventory, stock movements or equipment. Every page and the assistant switch to your operation. |
+| **Bring your own data** | Upload a CSV of inventory, stock movements or equipment. Your rows are added to the sample data, or replace it for that dataset if you switch that on. |
 | **Read documents** | Drop in an invoice or a filing — text extraction plus an LLM pulls vendor, dates, totals and line items into a table. |
 | **Forecast demand** | Train scikit-learn models on movement history, compare MAPE across model types, get reorder recommendations. |
 | **Tools over MCP** | 19 agent actions exposed as discoverable Model Context Protocol tools, with a dashboard to search and execute them. |
@@ -45,7 +73,7 @@ count, and I don't claim one) and the whole infrastructure layer was replaced.
 Everything below is my work:
 
 **Infrastructure, swapped behind the existing interfaces**
-- Inference → Groq free tier, or local Ollama for a fully offline run
+- Inference → Groq's hosted API, or local Ollama for a fully offline run
 - Embeddings → `sentence-transformers` on CPU
 - Vector store → ChromaDB, persisted to disk
 - Database → SQLite, including a translation shim for the PostgreSQL idioms the
@@ -69,7 +97,7 @@ Everything below is my work:
   file, so a finished document reported "Preprocessing 0%" indefinitely.
 - A duplicated flex container meant every page rendered in a ~60%-wide column.
 - Documents with no extractable text were scored 4.2/5 and auto-approved. They
-  are now flagged for review with a plain explanation.
+  are now flagged for review, and the API response says why.
 
 **New**
 - A dedicated inventory agent that answers from SQL rows rather than the model
@@ -84,7 +112,7 @@ Enterprise "agentic operations" demos usually assume a GPU cluster, a managed ve
 
 | Concern | Typical enterprise stack | Here |
 |---|---|---|
-| Chat LLM | Paid, hosted inference | **Groq** free tier, or **local Ollama** |
+| Chat LLM | Paid, hosted inference | **Groq**, or **local Ollama** |
 | Embeddings | Hosted embedding API | **sentence-transformers** (local, CPU) |
 | Vector store | Managed vector DB server | **ChromaDB** (local, persistent) |
 | Relational data | PostgreSQL / TimescaleDB | **SQLite** (single file, auto-seeded) |
@@ -121,8 +149,10 @@ Every backend was swapped behind a stable interface, so the multi-agent design, 
 
 ## Quick start
 
-**You need:** Python 3.10+ (3.11 recommended) and Node 18+.
-**Optional:** a free [Groq API key](https://console.groq.com/keys) — no credit card. Without it, everything works except the assistant and document extraction.
+> **Runs on your machine, not a hosted demo.** Two commands, plus a Groq API key for the assistant.
+
+**You need:** Python 3.11+ and Node 18.17+.
+**Optional:** a [Groq API key](https://console.groq.com/keys). Without it, the pages that read the database work; the assistant and document extraction need a key.
 
 ```bash
 git clone https://github.com/Harshsoni-anlt/warehouseops-ai.git
@@ -146,7 +176,7 @@ GROQ_API_KEY=gsk_your_key_here
 In a second terminal:
 
 ```bash
-./run_frontend.sh   # console → http://localhost:3000
+./run_frontend.sh   # console → http://localhost:3001
 ```
 
 Or ask a question straight from the API:
@@ -241,7 +271,7 @@ docs/               troubleshooting, roadmap
 
 Stated plainly, because a demo that hides these isn't worth much:
 
-- **Scanned/image-only PDFs won't extract.** There's no OCR in the free stack. The app detects this and says so rather than reporting a false success.
+- **Scanned/image-only PDFs won't extract.** There's no OCR in this build. The app flags the file for review and scores it 1.0 instead of reporting a success.
 - **SQLite is single-writer.** Fine for a laptop, wrong for concurrent production load.
 - **The forecast is a trend/seasonality baseline**, not a supply-chain-grade model. MAPE is reported honestly; it isn't tuned to look good.
 - **Guardrails are configured but lightly tested.**
