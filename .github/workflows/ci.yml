@@ -31,6 +31,9 @@ jobs:
       # The suite takes seconds. A hang fails here instead of using the whole job.
       - run: pytest
         timeout-minutes: 5
+      # run.sh's no-key note: quiet under Ollama, shown for Groq with no key.
+      - run: bash tests/test_key_note.sh
+        timeout-minutes: 1
 
   frontend:
     runs-on: ubuntu-latest

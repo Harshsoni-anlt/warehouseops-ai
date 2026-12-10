@@ -81,15 +81,9 @@ PY
   echo "    Created .env with a random JWT secret."
 fi
 
-if ! grep -qE '^GROQ_API_KEY=gsk_' .env; then
-  echo ""
-  echo "    Note: GROQ_API_KEY is not set in .env."
-  echo "    Everything except the assistant and document extraction still works."
-  echo "    Those need a key, or a local Ollama model (\"No API key?\" in the README)."
-  echo "    Get a free key (no card) at https://console.groq.com/keys and add it:"
-  echo "      GROQ_API_KEY=gsk_..."
-  echo ""
-fi
+# A note when no Groq key is set, skipped when LLM_PROVIDER is ollama. It is
+# only a note, so it never stops the launcher.
+bash scripts/setup/key_note.sh .env || true
 
 # 4. Database — created and seeded on first run.
 if [ ! -f "data/warehouse.db" ]; then
