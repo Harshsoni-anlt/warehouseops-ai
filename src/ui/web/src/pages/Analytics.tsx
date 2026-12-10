@@ -133,7 +133,7 @@ const Analytics: React.FC = () => {
                   ))}
                 </Pie>
                 <Tooltip />
-                <Legend />
+                <Legend formatter={(value) => <span style={{ color: '#334155' }}>{value}</span>} />
               </PieChart>
             </ResponsiveContainer>
           </Paper>

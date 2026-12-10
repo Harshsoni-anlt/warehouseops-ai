@@ -280,7 +280,7 @@ const DocumentExtraction: React.FC = () => {
           stages: [
             { name: 'Preprocessing', completed: false, current: true, description: 'Reading the file and extracting raw text' },
             { name: 'OCR Extraction', completed: false, current: false, description: 'Text extraction (pdfplumber)' },
-            { name: 'LLM Processing', completed: false, current: false, description: 'LLM pulls structured fields (Groq)' },
+            { name: 'LLM Processing', completed: false, current: false, description: 'LLM pulls structured fields' },
             { name: 'Validation', completed: false, current: false, description: 'Large LLM judge and validator' },
             { name: 'Routing', completed: false, current: false, description: 'Intelligent routing based on quality scores' },
           ]
@@ -694,7 +694,7 @@ const DocumentExtraction: React.FC = () => {
           {[
             { name: '1. Upload', description: 'PDF or text file is stored securely', color: 'primary' },
             { name: '2. Text extraction', description: 'pdfplumber reads the document text', color: 'primary' },
-            { name: '3. LLM extraction', description: 'Groq pulls vendor, dates, totals, line items', color: 'primary' },
+            { name: '3. LLM extraction', description: 'The LLM pulls vendor, dates, totals, line items', color: 'primary' },
             { name: '4. Indexing', description: 'Local embeddings stored in ChromaDB for search', color: 'primary' },
             { name: '5. Quality check', description: 'Extraction scored for completeness', color: 'primary' },
             { name: '6. Routing', description: 'Auto-approve or flag for human review', color: 'primary' },
@@ -972,7 +972,7 @@ const DocumentExtraction: React.FC = () => {
           }}
         >
           <Typography variant="body2" sx={{ fontSize: '0.875rem' }}>
-            Documents are processed locally with pdfplumber and a Groq LLM for extraction, 
+            Documents are processed locally with pdfplumber and an LLM for extraction, 
             validation, and routing. Processing typically takes 30-60 seconds.
           </Typography>
         </Alert>

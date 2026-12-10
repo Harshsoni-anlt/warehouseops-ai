@@ -190,14 +190,14 @@ const Documentation: React.FC = () => {
     },
     {
       name: "Document Processing",
-      description: "6-stage the guardrails layer pipeline with Llama Groq Llama 3.3 70B vision model",
+      description: "Text extraction with pdfplumber, then one LLM call pulls vendor, dates, totals and line items. No OCR in this build.",
       status: "✅ Implemented",
       icon: <ArticleIcon />
     },
     {
       name: "Demand Forecasting",
-      description: "Demand forecasting with 4 scikit-learn models, scored on held-out history",
-      status: "✅ Implemented",
+      description: "Forecast: mean of the last 30 days with outbound demand, times a seasonal factor. Four scikit-learn models are trained and scored on held-out history; they do not produce the forecast.",
+      status: "Heuristic forecast",
       icon: <SpeedIcon />
     },
     {
@@ -703,9 +703,8 @@ const Documentation: React.FC = () => {
               🛡️ Content Safety & Compliance Protection
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
-              The system implements <strong>programmable guardrails</strong> with dual implementation support:
-              <strong> NeMo Guardrails SDK</strong> (with Colang) for intelligent validation and <strong>pattern-based matching</strong> 
-              as a fast fallback. All user inputs and AI responses are validated to ensure safe and compliant interactions.
+              The system validates every user input and AI response with <strong>pattern-based matching</strong>.
+              A <strong>NeMo Guardrails SDK</strong> (Colang) path exists but currently falls back to pattern matching; see Implementation below.
             </Typography>
             <Alert severity="info" sx={{ mb: 3 }}>
               <AlertTitle>Configured, lightly tested</AlertTitle>
@@ -1240,13 +1239,13 @@ const Documentation: React.FC = () => {
                 • Multi-agent orchestration with LangGraph + MCP integration<br/>
                 • <strong>Specialized Agents:</strong> Inventory, Equipment, Operations, Safety, Forecasting, Document<br/>
                 • <strong>Action tools</strong> across all agents<br/>
-                • LLM inference integration (Llama 3.3 Nemotron Super 49B + MiniLM + Vision models)<br/>
-                • <strong>Document Processing:</strong> 6-stage the guardrails layer pipeline with vision models<br/>
-                • <strong>Demand Forecasting:</strong> 4 scikit-learn models on CPU<br/>
+                • LLM inference through Groq (Llama 3.3 70B) or a local Ollama model, with local MiniLM embeddings<br/>
+                • <strong>Document Processing:</strong> pdfplumber text extraction and one LLM call; no OCR<br/>
+                • <strong>Demand Forecasting:</strong> a 30-day heuristic forecast; four scikit-learn models scored on hold-out MAPE<br/>
                 • <strong>NeMo Guardrails:</strong> Content safety and compliance protection<br/>
                 • Advanced reasoning engine with 5 reasoning types<br/>
                 • Hybrid RAG system with SQLite + ChromaDB<br/>
-                • Real-time equipment telemetry and monitoring<br/>
+                • Equipment telemetry read from the database<br/>
                 • Automated reorder recommendations with AI-powered insights<br/>
                 • <strong>Chat System Optimizations (Dec 2024):</strong> Query caching, request deduplication, semantic routing, parallel tool execution, performance monitoring<br/>
                 • Complete security stack with JWT authentication + RBAC (5 user roles)<br/>
