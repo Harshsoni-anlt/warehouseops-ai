@@ -67,13 +67,11 @@ class SampleMetricsGenerator:
 
         # Start background tasks
         tasks = [
-            asyncio.create_task(self._generate_user_metrics()),
             asyncio.create_task(self._generate_task_metrics()),
             asyncio.create_task(self._generate_inventory_metrics()),
             asyncio.create_task(self._generate_safety_metrics()),
             asyncio.create_task(self._generate_equipment_metrics()),
             asyncio.create_task(self._generate_environmental_metrics()),
-            asyncio.create_task(self._generate_compliance_metrics()),
         ]
 
         try:
@@ -87,19 +85,6 @@ class SampleMetricsGenerator:
         """Stop generating sample metrics."""
         self.running = False
         logger.info("Stopping sample metrics generation...")
-
-    async def _generate_user_metrics(self):
-        """Generate user-related metrics."""
-        while self.running:
-            try:
-                # Simulate active users (5-25 users)
-                active_users = random.randint(5, 25)
-                metrics_collector.update_active_users(active_users)
-
-                await asyncio.sleep(30)  # Update every 30 seconds
-            except Exception as e:
-                logger.error(f"Error generating user metrics: {e}")
-                await asyncio.sleep(5)
 
     async def _generate_task_metrics(self):
         """Generate task-related metrics."""
@@ -169,10 +154,6 @@ class SampleMetricsGenerator:
                     )
                     metrics_collector.record_near_miss_event(event_type)
 
-                # Update safety score (70-95%)
-                safety_score = random.uniform(70.0, 95.0)
-                metrics_collector.update_safety_score(safety_score)
-
                 # Update safety violations by category
                 violations = {
                     "ppe": random.randint(0, 3),
@@ -226,29 +207,6 @@ class SampleMetricsGenerator:
                 await asyncio.sleep(60)  # Update every minute
             except Exception as e:
                 logger.error(f"Error generating environmental metrics: {e}")
-                await asyncio.sleep(5)
-
-    async def _generate_compliance_metrics(self):
-        """Generate compliance-related metrics."""
-        while self.running:
-            try:
-                # Update compliance checks
-                passed = random.randint(45, 55)
-                failed = random.randint(0, 5)
-                pending = random.randint(0, 10)
-                metrics_collector.update_compliance_checks(passed, failed, pending)
-
-                # Update PPE compliance (80-98%)
-                ppe_compliance = random.uniform(80.0, 98.0)
-                metrics_collector.update_ppe_compliance(ppe_compliance)
-
-                # Update training completion (70-95%)
-                training_completion = random.uniform(70.0, 95.0)
-                metrics_collector.update_training_completion(training_completion)
-
-                await asyncio.sleep(45)  # Update every 45 seconds
-            except Exception as e:
-                logger.error(f"Error generating compliance metrics: {e}")
                 await asyncio.sleep(5)
 
 
