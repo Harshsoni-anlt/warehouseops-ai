@@ -1,6 +1,6 @@
 # WarehouseOps AI
 
-**A multi-agent warehouse operations assistant that runs on your own laptop: you ask about stock, equipment and safety in plain language, and it answers from a local SQLite database using a Groq API key.**
+**A multi-agent warehouse operations assistant that runs on your own laptop: you ask about stock, equipment and safety in plain language, and it answers from a local SQLite database using a Groq API key or a local Ollama model.**
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
