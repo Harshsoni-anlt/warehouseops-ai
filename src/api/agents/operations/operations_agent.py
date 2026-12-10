@@ -37,6 +37,19 @@ from .action_tools import get_operations_action_tools, OperationsActionTools
 
 logger = logging.getLogger(__name__)
 
+# The database records no pick errors, labour hours or packing events, so
+# pick accuracy and pick/pack rates cannot be measured. They are None, not a
+# stand-in number, and readers print "n/a" with this reason.
+NO_PRODUCTIVITY_DATA = "no pick-error or labour-hours data recorded"
+
+
+def _metric_or_na(metrics: Dict[str, Any], key: str, unit: str = "") -> str:
+    """A measured value with its unit, or n/a with the reason it is missing."""
+    value = metrics.get(key)
+    if value is None:
+        return f"n/a ({metrics.get('reason', 'not measured')})"
+    return f"{value}{unit}"
+
 
 @dataclass
 class OperationsQuery:
@@ -633,9 +646,10 @@ class OperationsCoordinationAgent:
                 },
             },
             "productivity_metrics": {
-                "picks_per_hour": 45.2,
-                "packages_per_hour": 38.7,
-                "accuracy_rate": 98.5,
+                "picks_per_hour": None,
+                "packages_per_hour": None,
+                "accuracy_rate": None,
+                "reason": NO_PRODUCTIVITY_DATA,
             },
         }
 
@@ -766,13 +780,9 @@ IMPORTANT FOR EQUIPMENT DISPATCH:
                     metrics = workforce_info["productivity_metrics"]
                     natural_language += f"\n\n**Productivity Metrics:**\n"
                     natural_language += (
-                        f"- Picks per hour: {metrics.get('picks_per_hour', 0)}\n"
-                    )
-                    natural_language += (
-                        f"- Packages per hour: {metrics.get('packages_per_hour', 0)}\n"
-                    )
-                    natural_language += (
-                        f"- Accuracy rate: {metrics.get('accuracy_rate', 0)}%"
+                        f"- Picks per hour: {_metric_or_na(metrics, 'picks_per_hour')}\n"
+                        f"- Packages per hour: {_metric_or_na(metrics, 'packages_per_hour')}\n"
+                        f"- Accuracy rate: {_metric_or_na(metrics, 'accuracy_rate', '%')}"
                     )
 
                 recommendations = [
@@ -1166,11 +1176,9 @@ IMPORTANT FOR EQUIPMENT DISPATCH:
                     metrics = workforce_info["productivity_metrics"]
                     workforce_context += f"- Productivity Metrics:\n"
                     workforce_context += (
-                        f"  - Picks per hour: {metrics.get('picks_per_hour', 0)}\n"
-                    )
-                    workforce_context += f"  - Packages per hour: {metrics.get('packages_per_hour', 0)}\n"
-                    workforce_context += (
-                        f"  - Accuracy rate: {metrics.get('accuracy_rate', 0)}%\n"
+                        f"  - Picks per hour: {_metric_or_na(metrics, 'picks_per_hour')}\n"
+                        f"  - Packages per hour: {_metric_or_na(metrics, 'packages_per_hour')}\n"
+                        f"  - Accuracy rate: {_metric_or_na(metrics, 'accuracy_rate', '%')}\n"
                     )
 
                 context_parts.append(workforce_context)

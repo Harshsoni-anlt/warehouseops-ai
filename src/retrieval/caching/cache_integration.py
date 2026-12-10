@@ -480,10 +480,12 @@ class CachedQueryProcessor:
                 "morning": {"count": 3, "active_tasks": 8},
                 "afternoon": {"count": 3, "active_tasks": 6}
             },
+            # Not measured: nothing records pick errors or labour hours.
             "productivity_metrics": {
-                "picks_per_hour": 45.2,
-                "packages_per_hour": 38.7,
-                "accuracy_rate": 98.5
+                "picks_per_hour": None,
+                "packages_per_hour": None,
+                "accuracy_rate": None,
+                "reason": "no pick-error or labour-hours data recorded"
             }
         }
     
