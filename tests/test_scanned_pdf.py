@@ -2,15 +2,29 @@
 """The README says a scanned PDF is flagged and left unread. This pins that.
 
 Runs the upload pipeline itself (``_process_document_pipeline``) on a PDF with
-no text layer and checks what it stores: a note, a review flag, the lowest
-score, no model call and no invented vendor. Then a PDF with text whose LLM
-call fails: the raw-text preview is not a found field, so it is flagged too.
+no text layer and checks what it stores: a plain reason, a review flag, the
+lowest score, no model call and no invented vendor. The reason must reach the
+document list and the document agent's status answer too. Then the synthetic
+sample invoice, which has a text layer, with an LLM call that fails: the
+raw-text preview is not a found field, so it is flagged too.
 No key or network needed.
 """
 
 import asyncio
+from pathlib import Path
+
+import pdfplumber
 
 from src.api.routers import document
+
+NO_TEXT_REASON = (
+    "No text layer: this looks like a scanned or image-only PDF. "
+    "This app reads text-based PDFs only; it has no OCR."
+)
+SAMPLE = (
+    Path(__file__).resolve().parent.parent
+    / "data/sample/test_documents/SYNTHETIC_invoice_text_layer.pdf"
+)
 
 
 def one_page_pdf(text: bytes = b"") -> bytes:
@@ -77,23 +91,36 @@ def test_pdf_with_no_text_or_no_fields_is_flagged(tmp_path, monkeypatch):
     assert results["ocr"]["text"] == ""
     fields = results["llm_processing"]["structured_data"]
     assert set(fields) == {"document_type", "note"}, "nothing but the type and the note, so no vendor"
-    assert fields["note"].startswith("No selectable text found")
     assert results["validation"] == {"decision": "REVIEW_REQUIRED", "overall_score": 1.0}
     assert results["routing"]["routing_action"] == "flag_review"
     assert results["routing"]["human_review_required"] is True
-    assert results["routing"]["routing_reason"] == "No text could be read from the file"
+    # A bare REVIEW 1.0 does not say why. The reason is stored, listed and told.
+    assert results["routing"]["routing_reason"] == NO_TEXT_REASON
+    assert fields["note"] == NO_TEXT_REASON
+    listed = asyncio.run(document.list_documents(status=None, limit=100, tools=tools))
+    assert listed["documents"][0]["routing_reason"] == NO_TEXT_REASON
+    from src.api.agents.document.mcp_document_agent import MCPDocumentExtractionAgent
 
-    # Text, but the LLM call fails: the pipeline keeps a raw-text preview as "summary".
-    # That preview is not a found field, so the document is flagged, not approved.
-    path.write_bytes(one_page_pdf(b"INVOICE ACME Supplies Total 1200.00"))
+    doc_id = "0b6f3c2e-1d4a-4c8e-9f00-5a7d2e1b9c41"
+    tools.document_statuses[doc_id] = doc
+    told = asyncio.run(MCPDocumentExtractionAgent()._handle_document_status(f"status of {doc_id}", None))
+    assert told.data["reason"] == NO_TEXT_REASON
+    assert told.natural_language.endswith(NO_TEXT_REASON)
+    del tools.document_statuses[doc_id]
+
+    # The synthetic sample has a text layer. With the LLM call failing, the pipeline
+    # keeps a raw-text preview as "summary". That preview is not a found field, so
+    # the document is flagged, not approved.
+    with pdfplumber.open(SAMPLE) as pdf:
+        assert pdf.pages[0].extract_text().startswith("SYNTHETIC SAMPLE - NOT A REAL INVOICE")
     tools.document_statuses["doc-1"] = {"stages": []}
-    asyncio.run(document._process_document_pipeline("doc-1", str(path), "invoice", "tester", {}))
+    asyncio.run(document._process_document_pipeline("doc-1", str(SAMPLE), "invoice", "tester", {}))
 
     assert model_calls == [1]
     results = tools.document_statuses["doc-1"]["processing_results"]
     fields = results["llm_processing"]["structured_data"]
     assert set(fields) == {"document_type", "summary", "note"}
-    assert fields["summary"].startswith("INVOICE ACME Supplies")
+    assert fields["summary"].startswith("SYNTHETIC SAMPLE")
     assert results["validation"] == {"decision": "REVIEW_REQUIRED", "overall_score": 2.5}
     assert results["routing"]["human_review_required"] is True
     assert results["routing"]["routing_reason"] == "Text read, but no fields could be identified"

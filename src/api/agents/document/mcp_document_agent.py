@@ -378,27 +378,49 @@ class MCPDocumentExtractionAgent:
             document_id = await self._extract_document_id_from_query(query)
 
             if document_id:
-                # In a real implementation, this would check actual document status
+                # Read the stored record. This used to answer "processing, 65%"
+                # for any id, whether or not the document existed.
+                from src.api.routers.document import get_document_tools
+
+                tools = await get_document_tools()
+                doc = (tools.document_statuses or {}).get(document_id)
+                actions = [{"action": "document_status_check", "document_id": document_id}]
+                if not doc:
+                    return DocumentResponse(
+                        response_type="document_status",
+                        data={"document_id": document_id, "status": "not_found"},
+                        natural_language=f"No document with ID {document_id} was found.",
+                        recommendations=["Check the ID on the Documents page"],
+                        confidence=1.0,
+                        actions_taken=actions,
+                    )
+                status = getattr(doc.get("status"), "value", doc.get("status")) or "unknown"
+                results = doc.get("processing_results") or {}
+                validation = results.get("validation") or {}
+                routing = results.get("routing") or {}
+                reason = routing.get("routing_reason") or doc.get("error_message") or ""
+                sentence = f"Document {document_id} is {status}"
+                if validation:
+                    sentence += f": {validation.get('decision')}, score {validation.get('overall_score')}"
+                sentence += "."
+                if reason:
+                    sentence += f" {reason}"
                 return DocumentResponse(
                     response_type="document_status",
                     data={
                         "document_id": document_id,
-                        "status": "processing",
-                        "current_stage": "OCR Extraction",
-                        "progress_percentage": 65.0,
-                        "stages_completed": ["Preprocessing", "Layout Detection"],
-                        "stages_pending": ["LLM Processing", "Validation", "Routing"],
+                        "status": status,
+                        "current_stage": doc.get("current_stage", ""),
+                        "progress_percentage": doc.get("progress", 0),
+                        "decision": validation.get("decision"),
+                        "overall_score": validation.get("overall_score"),
+                        "routing_action": routing.get("routing_action"),
+                        "reason": reason,
                     },
-                    natural_language=f"Document {document_id} is currently being processed. It's at the OCR Extraction stage with 65% completion. The preprocessing and layout detection stages have been completed.",
-                    recommendations=[
-                        "Processing typically takes 30-60 seconds",
-                        "You'll be notified when processing is complete",
-                        "Check the Document Extraction page for real-time updates",
-                    ],
-                    confidence=0.8,
-                    actions_taken=[
-                        {"action": "document_status_check", "document_id": document_id}
-                    ],
+                    natural_language=sentence,
+                    recommendations=["Open the Documents page for the extracted fields"],
+                    confidence=1.0,
+                    actions_taken=actions,
                 )
             else:
                 return DocumentResponse(

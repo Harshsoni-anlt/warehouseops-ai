@@ -100,7 +100,8 @@ which looks exactly like data silently vanishing.
 
 If the card says the file looks scanned or image-only, that's accurate: there's
 no OCR in this stack, so only PDFs with embedded text can be read. Test with a
-text-based PDF (an invoice exported from software rather than photographed).
+text-based PDF (an invoice exported from software rather than photographed), such as
+`data/sample/test_documents/SYNTHETIC_invoice_text_layer.pdf`.
 
 ### Changes to Python files don't take effect
 

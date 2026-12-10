@@ -518,6 +518,7 @@ async def list_documents(
                     "vendor": structured.get("vendor"),
                     "document_date": structured.get("document_date"),
                     "summary": structured.get("summary"),
+                    "routing_reason": (results.get("routing") or {}).get("routing_reason"),
                     "character_count": chars,
                     "uploaded_at": doc.get("upload_time") or doc.get("upload_timestamp"),
                     "error_message": doc.get("error_message"),
@@ -1086,6 +1087,23 @@ async def process_document_background(
         logger.error(f"Document {_sanitize_log_data(document_id)} watchdog error: {e}")
 
 
+NO_TEXT_LAYER = (
+    "No text layer: this looks like a scanned or image-only PDF. "
+    "This app reads text-based PDFs only; it has no OCR."
+)
+
+
+def _no_text_reason(file_path: str, pages_read: int, read_error: str) -> str:
+    """Why no text came out, in words a person can act on."""
+    if read_error:
+        return f"The file could not be read ({read_error}). Nothing was extracted."
+    if not file_path.lower().endswith(".pdf"):
+        return "This is an image file. This app reads text-based PDFs only; it has no OCR."
+    if not pages_read:
+        return "The PDF has no pages. Nothing was extracted."
+    return NO_TEXT_LAYER
+
+
 async def _process_document_pipeline(
     document_id: str,
     file_path: str,
@@ -1161,6 +1179,7 @@ async def _process_document_pipeline(
 
         text = ""
         pages_total = pages_read = 0
+        read_error = ""
         try:
             extracted = await asyncio.wait_for(asyncio.to_thread(_extract_text), timeout=90)
             text = extracted["text"]
@@ -1168,8 +1187,10 @@ async def _process_document_pipeline(
             pages_read = extracted["pages_read"]
         except asyncio.TimeoutError:
             logger.warning(f"Text extraction timed out for {document_id}")
+            read_error = "reading it timed out after 90 seconds"
         except Exception as e:
             logger.warning(f"Text extraction issue for {document_id}: {e}")
+            read_error = type(e).__name__
         text = (text or "").strip()
         _set("ocr_extraction", "Reading content", 50)
         await _sync_db("ocr_extraction", "ocr_extraction")
@@ -1208,11 +1229,7 @@ async def _process_document_pipeline(
         else:
             structured = {
                 "document_type": document_type,
-                "note": (
-                    "No selectable text found. This looks like a scanned or "
-                    "image-only PDF — OCR is not enabled in this build, so only "
-                    "PDFs with embedded text can be read."
-                ),
+                "note": _no_text_reason(file_path, pages_read, read_error),
             }
 
         # A document with no text is not a success. It used to be scored 4.2/5
@@ -1247,7 +1264,7 @@ async def _process_document_pipeline(
                     "routing_action": routing,
                     "human_review_required": routing == "flag_review",
                     "routing_reason": (
-                        "No text could be read from the file"
+                        structured["note"]
                         if not text
                         else ("Fields extracted successfully" if extracted_anything
                               else "Text read, but no fields could be identified")

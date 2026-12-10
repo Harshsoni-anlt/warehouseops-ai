@@ -11,6 +11,7 @@ What is in `scripts/` and what each file does.
 | `start_server.sh` | Starts the FastAPI server from the project's `.venv` on port 8001 (or `PORT`), killing any process already on that port. |
 | `view_logs.sh` | Follows `/tmp/backend.log`, optionally filtered to `llm`, `error` or `chat` lines. Nothing in the repo writes that file; redirect the server's output there first. |
 | `tools/audit_requirements.py` | Checks that every package in `requirements.txt` is imported, and that every import is listed. Needs `pip install stdlib-list` on Python 3.10+. |
+| `tools/make_synthetic_invoice.py` | Writes `data/sample/test_documents/SYNTHETIC_invoice_text_layer.pdf`, a made-up one-page invoice with a text layer. Standard library only; the same bytes on every run. |
 | `tools/build-and-tag.sh` | Builds the Docker image and tags it with the version, `latest` and the git SHA. |
 
 User passwords come from `DEFAULT_ADMIN_PASSWORD` and `DEFAULT_USER_PASSWORD`. Both default to `changeme`, which is for local use only.
