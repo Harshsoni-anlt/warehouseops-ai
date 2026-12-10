@@ -281,7 +281,7 @@ const DocumentExtraction: React.FC = () => {
             { name: 'Preprocessing', completed: false, current: true, description: 'Reading the file and extracting raw text' },
             { name: 'OCR Extraction', completed: false, current: false, description: 'Text extraction (pdfplumber)' },
             { name: 'LLM Processing', completed: false, current: false, description: 'LLM pulls structured fields' },
-            { name: 'Validation', completed: false, current: false, description: 'Large LLM judge and validator' },
+            { name: 'Validation', completed: false, current: false, description: 'Scored by rule: fields found or not' },
             { name: 'Routing', completed: false, current: false, description: 'Intelligent routing based on quality scores' },
           ]
         };
@@ -695,9 +695,8 @@ const DocumentExtraction: React.FC = () => {
             { name: '1. Upload', description: 'PDF or text file is stored securely', color: 'primary' },
             { name: '2. Text extraction', description: 'pdfplumber reads the document text', color: 'primary' },
             { name: '3. LLM extraction', description: 'The LLM pulls vendor, dates, totals, line items', color: 'primary' },
-            { name: '4. Indexing', description: 'Local embeddings stored in ChromaDB for search', color: 'primary' },
-            { name: '5. Quality check', description: 'Extraction scored for completeness', color: 'primary' },
-            { name: '6. Routing', description: 'Auto-approve or flag for human review', color: 'primary' },
+            { name: '4. Quality check', description: 'Extraction scored for completeness', color: 'primary' },
+            { name: '5. Routing', description: 'Auto-approve or flag for human review', color: 'primary' },
           ].map((stage, index) => (
             <ListItem key={index} sx={{ py: 0.5 }}>
               <ListItemIcon sx={{ minWidth: 40 }}>

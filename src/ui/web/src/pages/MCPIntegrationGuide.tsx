@@ -113,7 +113,7 @@ const MCPIntegrationGuide: React.FC = () => {
       name: "Tool Binding Service",
       description: "Intelligent tool binding and execution framework with multiple strategies",
       features: ["Context-Aware Binding", "Multiple Strategies", "Execution Planning", "Performance Optimization"],
-      status: "✅ Implemented"
+      status: "In code, not wired in"
     },
     {
       name: "Tool Routing Service",

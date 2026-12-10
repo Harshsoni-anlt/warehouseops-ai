@@ -543,117 +543,13 @@ const Documentation: React.FC = () => {
         <AccordionDetails>
           <Box sx={{ mb: 3 }}>
             <Typography variant="h5" gutterBottom>
-              📄 6-Stage Document Processing Pipeline
+              📄 Document Processing
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
-              The system implements a comprehensive document processing pipeline using local models for warehouse document understanding, 
-              from PDF decomposition to intelligent routing based on quality scores.
+              Text extraction with pdfplumber, then one LLM call pulls vendor, dates, totals and line items. No OCR in this build.
+              A rule then scores the result: a document with fields found is approved, anything else is flagged for review.
             </Typography>
           </Box>
-
-          <Grid container spacing={3}>
-            <Grid item xs={12} md={6}>
-              <Card variant="outlined" sx={{ height: '100%' }}>
-                <CardContent>
-                  <Typography variant="h6" gutterBottom color="primary">
-                    Stage 1: Document Preprocessing
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 2 }}>
-                    <strong>Model:</strong> text extraction (the guardrails layer)
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    PDF decomposition and image extraction with layout-aware processing for optimal document structure understanding.
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <Card variant="outlined" sx={{ height: '100%' }}>
-                <CardContent>
-                  <Typography variant="h6" gutterBottom color="primary">
-                    Stage 2: Intelligent OCR
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 2 }}>
-                    <strong>Model:</strong> pdfplumber text extraction + Groq LLM
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Fast, accurate text extraction with layout awareness, preserving spatial relationships and document structure.
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <Card variant="outlined" sx={{ height: '100%', bgcolor: 'success.light', color: 'success.contrastText' }}>
-                <CardContent>
-                  <Typography variant="h6" gutterBottom>
-                    Stage 3: Small LLM Processing ⭐
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 2 }}>
-                    <strong>Model:</strong> Llama Groq Llama 3.3 70B (the guardrails layer)
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 2 }}>
-                    <strong>Features:</strong>
-                  </Typography>
-                  <List dense>
-                    <ListItem sx={{ py: 0 }}>
-                      <ListItemText primary="Native vision understanding" />
-                    </ListItem>
-                    <ListItem sx={{ py: 0 }}>
-                      <ListItemText primary="OCRBench v2 leader for document understanding" />
-                    </ListItem>
-                    <ListItem sx={{ py: 0 }}>
-                      <ListItemText primary="Specialized for invoice/receipt/BOL processing" />
-                    </ListItem>
-                  </List>
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <Card variant="outlined" sx={{ height: '100%' }}>
-                <CardContent>
-                  <Typography variant="h6" gutterBottom color="primary">
-                    Stage 4: Embedding & Indexing
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 2 }}>
-                    <strong>Model:</strong> sentence-transformers/all-MiniLM-L6-v2 (local, 384-dim)
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Vector embeddings generation for semantic search and intelligent document indexing with GPU acceleration.
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <Card variant="outlined" sx={{ height: '100%' }}>
-                <CardContent>
-                  <Typography variant="h6" gutterBottom color="primary">
-                    Stage 5: Large LLM Judge
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 2 }}>
-                    <strong>Model:</strong> Llama 3.3 70B (Groq)
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Comprehensive quality validation with 4 evaluation criteria: completeness, accuracy, compliance, and quality scoring.
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <Card variant="outlined" sx={{ height: '100%' }}>
-                <CardContent>
-                  <Typography variant="h6" gutterBottom color="primary">
-                    Stage 6: Intelligent Routing
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 2 }}>
-                    <strong>System:</strong> Quality-based routing decisions
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Smart routing based on quality scores and business rules to determine document processing workflow and next actions.
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-          </Grid>
 
           <Box sx={{ mt: 4 }}>
             <Typography variant="h6" gutterBottom>
@@ -673,14 +569,6 @@ const Documentation: React.FC = () => {
                   <CardContent>
                     <Typography variant="subtitle1" gutterBottom>Error Handling</Typography>
                     <Typography variant="body2">Graceful degradation with comprehensive error recovery and retry mechanisms</Typography>
-                  </CardContent>
-                </Card>
-              </Grid>
-              <Grid item xs={12} md={4}>
-                <Card variant="outlined">
-                  <CardContent>
-                    <Typography variant="subtitle1" gutterBottom>Performance</Typography>
-                    <Typography variant="body2">Optimized for warehouse document types with fast processing and high accuracy</Typography>
                   </CardContent>
                 </Card>
               </Grid>

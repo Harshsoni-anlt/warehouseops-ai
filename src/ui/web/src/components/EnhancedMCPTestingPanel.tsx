@@ -1108,7 +1108,7 @@ const EnhancedMCPTestingPanel: React.FC = () => {
           <Card>
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                <CheckCircleIcon color="success" sx={{ mr: 1 }} />
+                <CheckCircleIcon color={performanceMetrics.totalExecutions ? 'success' : 'disabled'} sx={{ mr: 1 }} />
                 <Box>
                   <Typography variant="h6">{performanceMetrics.totalExecutions ? `${performanceMetrics.successRate.toFixed(1)}%` : 'n/a'}</Typography>
                   <Typography variant="body2" color="text.secondary">Success Rate</Typography>
@@ -1136,7 +1136,7 @@ const EnhancedMCPTestingPanel: React.FC = () => {
               <Box sx={{ display: 'flex', alignItems: 'center' }}>
                 <AssessmentIcon color="warning" sx={{ mr: 1 }} />
                 <Box>
-                  <Typography variant="h6">{mcpStatus?.tool_discovery?.discovered_tools ?? 0}</Typography>
+                  <Typography variant="h6">{mcpStatus?.tool_discovery?.discovered_tools ?? 'n/a'}</Typography>
                   <Typography variant="body2" color="text.secondary">Available Tools</Typography>
                 </Box>
               </Box>
