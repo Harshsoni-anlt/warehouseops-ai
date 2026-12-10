@@ -169,7 +169,7 @@ SKUs, 12 equipment assets, ~3,300 stock movements across 180 days, 40 tasks, 14
 safety incidents and equipment telemetry, so no page is empty. First run takes a
 few minutes (it downloads PyTorch); after that it starts in seconds.
 
-To enable the assistant, add your key to `.env`:
+To enable the assistant, add your key to `.env` (or use Ollama, below):
 
 ```bash
 GROQ_API_KEY=gsk_your_key_here
