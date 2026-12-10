@@ -279,10 +279,10 @@ const DocumentExtraction: React.FC = () => {
           progress: 0,
           stages: [
             { name: 'Preprocessing', completed: false, current: true, description: 'Reading the file and extracting raw text' },
-            { name: 'OCR Extraction', completed: false, current: false, description: 'Text extraction (pdfplumber)' },
+            { name: 'Text Extraction', completed: false, current: false, description: 'Text extraction (pdfplumber)' },
             { name: 'LLM Processing', completed: false, current: false, description: 'LLM pulls structured fields' },
             { name: 'Validation', completed: false, current: false, description: 'Scored by rule: fields found or not' },
-            { name: 'Routing', completed: false, current: false, description: 'Intelligent routing based on quality scores' },
+            { name: 'Routing', completed: false, current: false, description: 'Approve or flag for review, from the rule score' },
           ]
         };
         
@@ -336,7 +336,7 @@ const DocumentExtraction: React.FC = () => {
               // Create a mapping from backend stage names to frontend stage names
               const stageMapping: { [key: string]: string } = {
                 'preprocessing': 'Preprocessing',
-                'ocr_extraction': 'OCR Extraction',
+                'ocr_extraction': 'Text Extraction',
                 'llm_processing': 'LLM Processing',
                 'validation': 'Validation',
                 'routing': 'Routing'
@@ -971,8 +971,8 @@ const DocumentExtraction: React.FC = () => {
           }}
         >
           <Typography variant="body2" sx={{ fontSize: '0.875rem' }}>
-            Documents are processed locally with pdfplumber and an LLM for extraction, 
-            validation, and routing. Processing typically takes 30-60 seconds.
+            pdfplumber reads the text on this machine. One LLM call (Groq's API by default, or a local
+            Ollama model) pulls the fields, and a rule scores and routes the result.
           </Typography>
         </Alert>
       </CardContent>
@@ -1296,7 +1296,7 @@ const DocumentExtraction: React.FC = () => {
             fontSize: '0.9375rem',
           }}
         >
-          Upload warehouse documents for intelligent extraction and processing using local models
+          Upload warehouse documents for extraction with pdfplumber and an LLM
         </Typography>
       </Box>
 

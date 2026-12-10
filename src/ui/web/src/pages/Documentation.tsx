@@ -466,7 +466,7 @@ const Documentation: React.FC = () => {
                 <ListItem sx={{ py: 0 }}>
                   <ListItemText 
                     primary="Document Processing Pipeline" 
-                    secondary="Upload, text extraction, LLM field extraction, indexing, quality check, routing"
+                    secondary="Upload, text extraction, LLM field extraction, quality check, routing"
                   />
                 </ListItem>
                 <ListItem sx={{ py: 0 }}>
@@ -556,19 +556,19 @@ const Documentation: React.FC = () => {
               🔧 Technical Implementation Details
             </Typography>
             <Grid container spacing={2}>
-              <Grid item xs={12} md={4}>
+              <Grid item xs={12} md={6}>
                 <Card variant="outlined">
                   <CardContent>
                     <Typography variant="subtitle1" gutterBottom>API Integration</Typography>
-                    <Typography variant="body2">the LLM inference API with automatic fallback to mock implementations for development</Typography>
+                    <Typography variant="body2">If the LLM call fails, the document keeps a raw-text preview and is flagged for review.</Typography>
                   </CardContent>
                 </Card>
               </Grid>
-              <Grid item xs={12} md={4}>
+              <Grid item xs={12} md={6}>
                 <Card variant="outlined">
                   <CardContent>
                     <Typography variant="subtitle1" gutterBottom>Error Handling</Typography>
-                    <Typography variant="body2">Graceful degradation with comprehensive error recovery and retry mechanisms</Typography>
+                    <Typography variant="body2">The LLM call is tried up to three times; a document stuck for 200 seconds is marked failed.</Typography>
                   </CardContent>
                 </Card>
               </Grid>
