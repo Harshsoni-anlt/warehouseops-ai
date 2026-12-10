@@ -1,0 +1,54 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      # sentence-transformers pulls PyTorch. The default Linux torch comes with
+      # CUDA libraries, about 3 GB in all, and the tests never load it. The CPU
+      # build is 0.2 GB.
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      # pytest is not in requirements.txt.
+      - run: pip install -r requirements.txt pytest
+      # The suite takes seconds. A hang fails here instead of using the whole job.
+      - run: pytest
+        timeout-minutes: 5
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: src/ui/web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: src/ui/web/.nvmrc
+          cache: npm
+          cache-dependency-path: src/ui/web/package-lock.json
+      - run: npm ci
+      # Create React App fails the build on lint warnings when CI is set.
+      # CI=false hides the existing lint warnings (556 when this was added)
+      # from the result of this job. Type errors still fail the build.
+      - run: npm run build
+        env:
+          CI: "false"
