@@ -104,7 +104,7 @@ Everything below is my work:
 - An Import Data screen so you can load your own CSVs
 - Routing transparency in the chat — which agent answered, and which terms
   triggered it
-- 48 tests where there were none for this layer
+- 51 tests where there were none for this layer
 
 ## Why this exists
 
@@ -230,17 +230,18 @@ pytest
 ```
 
 Covers the SQLite retrieval layer (including the PostgreSQL-idiom translation
-shim), the ChromaDB vector retriever, agent routing, and the inventory agent
-against a real database file.
+shim), the ChromaDB vector retriever, agent routing, the inventory agent
+against a real database file, and the demo's forecasting metrics.
 
 These counts can be checked:
 
 | Claim | Command | Reports |
 |---|---|---|
-| 48 tests in all | `pytest --collect-only -q` | a count per test file: 29 + 8 + 1 + 1 + 1 + 6 + 2 |
+| 51 tests in all | `pytest --collect-only -q` | a count per test file: 3 + 29 + 8 + 1 + 1 + 1 + 6 + 2 |
 | 29 routing regression tests | `pytest --collect-only -q tests/test_intent_routing.py` | `tests/test_intent_routing.py: 29` |
 | 19 tools over MCP | `pytest tests/test_mcp_tool_count.py -s` | the 19 names, by adapter |
 | A PDF with no text is flagged for review and left unread | `pytest tests/test_scanned_pdf.py` | one test: the function the upload route schedules, run on a PDF with no text, with no key |
+| The demo's MAPE is the Train button's hold-out MAPE | `pytest tests/test_demo_mape.py` | three tests: seeded scores match a Train run on the same rows, nothing is shown before training, the forecast repeats |
 
 The tool count reads the adapter source; it does not start the app.
 
