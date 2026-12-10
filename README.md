@@ -39,8 +39,10 @@ Then **upload your own CSV** and it answers about your warehouse instead of the 
 
 The reference architecture assumed a GPU cluster, a managed vector database,
 TimescaleDB and a paid inference endpoint — so nobody without that stack could
-run it. Roughly 200 files were removed and the whole infrastructure layer
-replaced. Everything below is my work:
+run it. The components that needed proprietary or GPU infrastructure were
+removed before this repository's first commit (so its history cannot give a file
+count, and I don't claim one) and the whole infrastructure layer was replaced.
+Everything below is my work:
 
 **Infrastructure, swapped behind the existing interfaces**
 - Inference → Groq free tier, or local Ollama for a fully offline run
@@ -60,8 +62,9 @@ replaced. Everything below is my work:
   into the reporting branch, and **filed a new incident describing the question**.
   A read query writing to the database. Added a read intent and a read-only
   incident tool.
-- The MCP registry keyed tools on a fresh UUID per discovery pass, so 19 tools
-  had grown to 90 duplicate entries.
+- The MCP registry keyed tools on a fresh UUID per discovery pass, so the 18 tools
+  registered at the time had grown to 90 duplicate entries (`git show 84e10cf`).
+  There are 19 now; `tests/test_mcp_tool_count.py` counts them.
 - `GET /document/status` read the database while the pipeline wrote only a JSON
   file, so a finished document reported "Preprocessing 0%" indefinitely.
 - A duplicated flex container meant every page rendered in a ~60%-wide column.
@@ -73,7 +76,7 @@ replaced. Everything below is my work:
 - An Import Data screen so you can load your own CSVs
 - Routing transparency in the chat — which agent answered, and which terms
   triggered it
-- 45 tests where there were none for this layer
+- 48 tests where there were none for this layer
 
 ## Why this exists
 
@@ -191,12 +194,29 @@ same SKU updates it rather than duplicating.
 ## Testing
 
 ```bash
+source .venv/bin/activate          # the virtualenv run.sh created
+pip install -r requirements.txt    # pytest is in here
 pytest
 ```
 
 Covers the SQLite retrieval layer (including the PostgreSQL-idiom translation
 shim), the ChromaDB vector retriever, agent routing, and the inventory agent
 against a real database file.
+
+These counts can be checked:
+
+| Claim | Command | Reports |
+|---|---|---|
+| 48 tests in all | `pytest --collect-only -q` | a count per test file: 29 + 8 + 1 + 1 + 1 + 6 + 2 |
+| 29 routing regression tests | `pytest --collect-only -q tests/test_intent_routing.py` | `tests/test_intent_routing.py: 29` |
+| 19 tools over MCP | `pytest tests/test_mcp_tool_count.py -s` | the 19 names, by adapter |
+| A PDF with no text is flagged for review and left unread | `pytest tests/test_scanned_pdf.py` | one test: the function the upload route schedules, run on a PDF with no text, with no key |
+
+The tool count reads the adapter source; it does not start the app.
+
+Most test files import the app and its dependencies, FastAPI and ChromaDB among
+them, so install the full `requirements.txt` first, as above. A virtualenv with
+only pytest stops at collection.
 
 The routing tests exist because of a real bug worth knowing about: the original
 classifier matched keywords as *substrings*, so `"Acme Steel Bolts"` matched
