@@ -219,7 +219,7 @@ const Operations: React.FC = () => {
                 { label: 'In progress', value: workforceStatus.tasks_in_progress },
                 { label: 'Pending', value: workforceStatus.tasks_pending },
                 {
-                  label: 'Utilisation',
+                  label: 'Accounts active',
                   value: `${util}%`,
                   accent:
                     util >= 90 ? 'warning.main' : util >= 40 ? 'success.main' : 'text.primary',

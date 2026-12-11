@@ -294,7 +294,7 @@ const ForecastingPage: React.FC = () => {
               <Box sx={{ display: 'flex', alignItems: 'center' }}>
                 <SpeedIcon color="info" sx={{ mr: 1 }} />
                 <Typography variant="h6" component="div">
-                  Avg Accuracy
+                  Model hold-out accuracy
                 </Typography>
               </Box>
               <Typography variant="h4" component="div" sx={{ mt: 1 }}>
@@ -672,7 +672,7 @@ const ForecastingPage: React.FC = () => {
                             : 'N/A'}
                         </Typography>
                         <Typography variant="body2" sx={{ opacity: 0.9 }}>
-                          Avg Accuracy
+                          Model hold-out accuracy
                         </Typography>
                       </Box>
                       <SpeedIcon sx={{ fontSize: 40, opacity: 0.8 }} />
@@ -1271,7 +1271,7 @@ const ForecastingPage: React.FC = () => {
 
       {/* Training Progress Dialog */}
       <Dialog open={trainingDialogOpen} onClose={() => setTrainingDialogOpen(false)} maxWidth="md" fullWidth>
-        <DialogTitle>Training in Progress</DialogTitle>
+        <DialogTitle>{(trainingStatus as any)?.is_running ? 'Training in Progress' : 'Training'}</DialogTitle>
         <DialogContent>
           {(trainingStatus as any)?.is_running ? (
             <Box>

@@ -149,5 +149,8 @@ def test_documentation_quotes_no_unmeasured_figures():
     readme = (pages.parents[4] / "README.md").read_text()
     assert [c for c in ('<Chip label="NeMo Guardrails"', '<Chip label="Hybrid RAG"') if c in page] == []
     assert "| **NeMo Guardrails** (open source) |" not in readme
+    # Nothing queries ChromaDB yet, so no step or diagram shows retrieval reading vectors.
+    assert "ChromaDB (semantic)" not in readme
+    assert "SQLite + vectors" not in (pages / "Overview.tsx").read_text()
     # Start Here's sparklines were fixed arrays drawn as if they were live trends.
     assert "spark:" not in (pages / "Overview.tsx").read_text()

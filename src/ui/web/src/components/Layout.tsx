@@ -122,9 +122,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           display: 'flex', alignItems: 'center', gap: 1, px: 1.25, py: 1,
           borderRadius: 2, bgcolor: 'grey.50', border: '1px solid', borderColor: 'divider',
         }}>
-          <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: 'primary.main', boxShadow: '0 0 0 3px rgba(16,185,129,.16)' }} />
           <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary' }}>
-            Live demo · synthetic data
+            Ships with synthetic data
           </Typography>
         </Box>
       </Box>

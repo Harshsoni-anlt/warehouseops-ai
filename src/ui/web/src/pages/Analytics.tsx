@@ -96,7 +96,7 @@ const Analytics: React.FC = () => {
               <BarChart data={equipmentTrendData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="type" />
-                <YAxis />
+                <YAxis allowDecimals={false} />
                 <Tooltip 
                   formatter={(value, name) => [value, 'Count']}
                   labelFormatter={(label) => `Type: ${label}`}

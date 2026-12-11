@@ -117,8 +117,8 @@ const ImportData: React.FC = () => {
       </Stack>
       <Typography variant="body1" sx={{ mb: 3.5, maxWidth: 720 }}>
         This demo ships with a synthetic warehouse, but it isn’t locked to it. Export these
-        columns from your WMS or a spreadsheet, upload, and every page and the assistant will
-        answer about <em>your</em> operation instead.
+        columns from your WMS or a spreadsheet, upload, and the pages and assistant answers that
+        read inventory, demand or equipment come from <em>your</em> rows instead.
       </Typography>
 
       {/* Dataset selector */}

@@ -122,7 +122,7 @@ const Safety: React.FC = () => {
       {policies && (
         <Paper sx={{ p: 2, mb: 3 }}>
           <Typography variant="h6" gutterBottom>
-            Safety Policies
+            Sample safety policies
           </Typography>
           <Grid container spacing={2}>
             {policies.map((policy: any) => (

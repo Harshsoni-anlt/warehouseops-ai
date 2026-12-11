@@ -32,14 +32,14 @@ const statCards = [
   { key: 'inventory', label: 'inventory SKUs',   hint: 'Product catalogue with locations and reorder points' },
   { key: 'movements', label: 'days of demand',   hint: 'Stock movements with weekday and seasonal patterns' },
   { key: 'equipment', label: 'equipment assets', hint: 'Forklifts, AMRs, AGVs, chargers, conveyors' },
-  { key: 'mcp',       label: 'MCP tools',        hint: 'Discoverable agent actions over Model Context Protocol' },
+  { key: 'mcp',       label: 'MCP tools',        hint: 'Agent actions as MCP-style tools, discovered and called in-process' },
 ];
 
 const flow = [
   ['You ask', 'plain language'],
   ['Planner', 'picks the agents'],
   ['MCP tools', 'safe actions'],
-  ['SQLite + vectors', 'facts & docs'],
+  ['SQLite', 'facts from your rows'],
   ['Answer', 'grounded in data'],
 ];
 
@@ -91,7 +91,7 @@ const Overview: React.FC = () => {
         <Grid container sx={{ position: 'relative' }} alignItems="center">
           <Grid item xs={12} md={7}>
             <Box sx={{ p: { xs: 3, md: 6 } }}>
-              <Chip label="Live demo · runs on free infrastructure" color="primary" size="small" sx={{ mb: 2.5 }} />
+              <Chip label="Demo · runs on free infrastructure" color="primary" size="small" sx={{ mb: 2.5 }} />
               <Typography variant="h1" sx={{ fontSize: { xs: '2rem', md: '3rem' }, mb: 2 }}>
                 Warehouse operations,<br />answered in plain English.
               </Typography>
@@ -269,7 +269,7 @@ const Overview: React.FC = () => {
           <Divider sx={{ my: 2.5 }} />
 
           <Stack direction="row" spacing={0.75} sx={{ flexWrap: 'wrap', gap: 0.75 }}>
-            {['Python', 'FastAPI', 'LangGraph', 'Model Context Protocol', 'Groq',
+            {['Python', 'FastAPI', 'LangGraph', 'MCP-style tools', 'Groq',
               'sentence-transformers', 'ChromaDB', 'SQLite', 'scikit-learn', 'React', 'TypeScript'].map(t => (
               <Chip key={t} label={t} size="small" variant="outlined" />
             ))}
