@@ -120,7 +120,7 @@ Enterprise "agentic operations" demos usually assume a GPU cluster, a managed ve
 | Relational data | PostgreSQL / TimescaleDB | **SQLite** (single file, auto-seeded) |
 | Forecasting | GPU training cluster | **scikit-learn** on CPU |
 | Orchestration | Same | **LangGraph** planner + MCP-style tool discovery |
-| Guardrails | Same | **NeMo Guardrails** (open source) |
+| Guardrails | Same | **Pattern rules** on every input and answer; the NeMo Guardrails SDK is optional (`USE_NEMO_GUARDRAILS_SDK`, off by default) and currently falls back to them |
 
 Every backend was swapped behind a stable interface, so the multi-agent design, tool routing, guardrails and web console are unchanged — only the infrastructure got cheaper.
 
@@ -132,7 +132,7 @@ Every backend was swapped behind a stable interface, so the multi-agent design, 
                              LangGraph planner
                                      │
                      ┌───────────────┼───────────────┐
-         MCP-style tool discovery + NeMo Guardrails + memory
+         MCP-style tool discovery + pattern-rule guardrails + memory
                                      │
    ┌──────────┬──────────┬──────────┬──────────┬──────────┐
  Inventory  Equipment   Safety   Forecasting  Document   … agents

@@ -116,7 +116,7 @@ const Documentation: React.FC = () => {
     {
       step: 1,
       title: "Clone the repository",
-      description: "Python 3.10+ and Node 18+ are the only prerequisites",
+      description: "Python 3.11+ and Node 18.17+ are the only prerequisites",
       code: "git clone https://github.com/Harshsoni-anlt/warehouseops-ai.git\ncd warehouseops-ai"
     },
     {
@@ -201,8 +201,8 @@ const Documentation: React.FC = () => {
       icon: <SpeedIcon />
     },
     {
-      name: "NeMo Guardrails",
-      description: "Content safety, security, and compliance protection for LLM inputs/outputs",
+      name: "Guardrails",
+      description: "Pattern rules check LLM inputs and outputs; the optional NeMo Guardrails SDK path currently falls back to them",
       status: "Configured, lightly tested",
       icon: <SecurityIcon />
     },
@@ -349,8 +349,8 @@ const Documentation: React.FC = () => {
           <Chip label="LLM inference" color="primary" />
           <Chip label="MCP Framework" color="secondary" />
           <Chip label="Multi-Agent" color="info" />
-          <Chip label="Hybrid RAG" color="warning" />
-          <Chip label="NeMo Guardrails" color="error" />
+          <Chip label="SQL retrieval" color="warning" />
+          <Chip label="Pattern-rule guardrails" color="error" />
         </Box>
       </Box>
 
@@ -454,7 +454,7 @@ const Documentation: React.FC = () => {
                 <ListItem sx={{ py: 0 }}>
                   <ListItemText 
                     primary="AI Services - LLM inference" 
-                    secondary="Groq LLM (Llama 3.3 70B), local sentence-transformers embeddings (384-dim), NeMo Guardrails"
+                    secondary="Groq LLM (Llama 3.3 70B), local sentence-transformers embeddings (384-dim), pattern-rule guardrails (NeMo Guardrails SDK optional, off by default)"
                   />
                 </ListItem>
                 <ListItem sx={{ py: 0 }}>
@@ -477,8 +477,8 @@ const Documentation: React.FC = () => {
                 </ListItem>
                 <ListItem sx={{ py: 0 }}>
                   <ListItemText 
-                    primary="Hybrid RAG" 
-                    secondary="ChromaDB (vector search), SQLite (structured retrieval), hybrid ranker"
+                    primary="Retrieval" 
+                    secondary="SQLite (structured retrieval); the hybrid retriever's ChromaDB step is a placeholder that returns no results"
                   />
                 </ListItem>
                 <ListItem sx={{ py: 0 }}>
@@ -1617,7 +1617,7 @@ const Documentation: React.FC = () => {
       {/* Footer */}
       <Box sx={{ mt: 4, pt: 3, borderTop: 1, borderColor: 'divider' }}>
         <Typography variant="body2" color="text.secondary" align="center">
-          WarehouseOps AI - Built with LLM inference, MCP Framework, NeMo Guardrails, and Modern Web Technologies
+          WarehouseOps AI - Built with LLM inference, MCP Framework, pattern-rule guardrails, and Modern Web Technologies
         </Typography>
         <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, mt: 2 }}>
             <Button 

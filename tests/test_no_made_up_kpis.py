@@ -143,3 +143,11 @@ def test_documentation_quotes_no_unmeasured_figures():
     # not exist, so USE_NEMO_GUARDRAILS_SDK=true falls back to pattern matching.
     if not (pages.parents[3] / "data/config/guardrails").exists():
         assert "Enabled via <code>USE_NEMO_GUARDRAILS_SDK" not in page
+    # So the guardrails that run by default are pattern rules, and the hybrid retriever's
+    # ChromaDB step is a placeholder that returns nothing: no headline chip or stack row
+    # names NeMo Guardrails or hybrid RAG as what runs.
+    readme = (pages.parents[4] / "README.md").read_text()
+    assert [c for c in ('<Chip label="NeMo Guardrails"', '<Chip label="Hybrid RAG"') if c in page] == []
+    assert "| **NeMo Guardrails** (open source) |" not in readme
+    # Start Here's sparklines were fixed arrays drawn as if they were live trends.
+    assert "spark:" not in (pages / "Overview.tsx").read_text()
