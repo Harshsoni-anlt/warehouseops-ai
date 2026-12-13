@@ -238,7 +238,7 @@ class EvidenceCollector:
                                 },
                                 quality=EvidenceQuality.HIGH,
                                 confidence=0.9,
-                                source_attribution=f"MCP Tool: {tool.name}",
+                                source_attribution=f"MCP-style tool: {tool.name}",
                                 tags=["equipment", "real_time", "mcp"],
                             )
                             evidence_list.append(evidence)
@@ -363,7 +363,7 @@ class EvidenceCollector:
                                 },
                                 quality=EvidenceQuality.HIGH,
                                 confidence=0.9,
-                                source_attribution=f"MCP Tool: {tool.name}",
+                                source_attribution=f"MCP-style tool: {tool.name}",
                                 tags=["operations", "real_time", "mcp"],
                             )
                             evidence_list.append(evidence)
@@ -424,7 +424,7 @@ class EvidenceCollector:
                                 },
                                 quality=EvidenceQuality.HIGH,
                                 confidence=0.9,
-                                source_attribution=f"MCP Tool: {tool.name}",
+                                source_attribution=f"MCP-style tool: {tool.name}",
                                 tags=["safety", "real_time", "mcp"],
                             )
                             evidence_list.append(evidence)

@@ -354,11 +354,11 @@ const EnhancedMCPTestingPanel: React.FC = () => {
       
       if (!silent) {
         if (toolsData.tools && toolsData.tools.length > 0) {
-          setSuccess(`Successfully loaded ${toolsData.tools.length} MCP tools`);
+          setSuccess(`Successfully loaded ${toolsData.tools.length} MCP-style tools`);
         } else {
           setError({
             type: 'execution',
-            message: 'No MCP tools discovered. Try refreshing discovery.',
+            message: 'No MCP-style tools discovered. Try refreshing discovery.',
             timestamp: new Date(),
             retryable: true,
           });
@@ -367,7 +367,7 @@ const EnhancedMCPTestingPanel: React.FC = () => {
     } catch (err: any) {
       const errorDetails: ErrorDetails = {
         type: 'network',
-        message: `Failed to load MCP data: ${err.message}`,
+        message: `Failed to load tool data: ${err.message}`,
         timestamp: new Date(),
         retryable: true,
         details: err.response?.data,
@@ -551,7 +551,7 @@ const EnhancedMCPTestingPanel: React.FC = () => {
         id: Date.now().toString(),
         timestamp: new Date(),
         tool_id: 'workflow_test',
-        tool_name: 'MCP Workflow Test',
+        tool_name: 'Workflow Test',
         success: result.status === 'success',
         execution_time: executionTime,
         result: result,
@@ -1003,7 +1003,7 @@ const EnhancedMCPTestingPanel: React.FC = () => {
       {/* Header with connection status and controls */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
         <Typography variant="h5" gutterBottom>
-          Enhanced MCP Testing Dashboard
+          Tool Testing Dashboard
         </Typography>
         <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
           {/* Connection Status */}
@@ -1179,7 +1179,7 @@ const EnhancedMCPTestingPanel: React.FC = () => {
                             sx={{ mt: 1, mb: 1 }}
                           />
                           <Typography variant="body2">
-                            MCP Enabled: {agentInfo.mcp_enabled ? 'Yes' : 'No'}
+                            MCP-style adapter: {agentInfo.mcp_enabled ? 'Yes' : 'No'}
                           </Typography>
                           {agentInfo.tool_count !== undefined && (
                             <Typography variant="body2">
@@ -1204,7 +1204,7 @@ const EnhancedMCPTestingPanel: React.FC = () => {
             <Card>
               <CardContent>
                 <Typography variant="h6" gutterBottom>
-                  MCP Framework Status
+                  MCP-style Tools Status
                 </Typography>
                 
                 {mcpStatus ? (
@@ -1505,7 +1505,7 @@ const EnhancedMCPTestingPanel: React.FC = () => {
               <CardContent>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                   <Typography variant="h6">
-                    MCP Workflow Testing
+                    Workflow Testing
                   </Typography>
                   <Box sx={{ display: 'flex', gap: 1 }}>
                     <Button
@@ -1549,7 +1549,7 @@ const EnhancedMCPTestingPanel: React.FC = () => {
                 </Box>
                 
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                  Test the complete MCP workflow with sample messages (Press Ctrl/Cmd + Enter to execute):
+                  Test the complete workflow with sample messages (Press Ctrl/Cmd + Enter to execute):
                 </Typography>
                 
                 {/* Test Scenarios */}

@@ -579,12 +579,12 @@ const RightPanel: React.FC<RightPanelProps> = ({
           <AccordionSummary expandIcon={<ExpandMoreIcon sx={{ color: '#0D9488' }} />}>
             <Typography sx={{ color: '#ffffff', display: 'flex', alignItems: 'center', gap: 1 }}>
               <SettingsIcon sx={{ color: '#0D9488' }} />
-              MCP Testing
+              Tool Testing
             </Typography>
           </AccordionSummary>
           <AccordionDetails>
             <Typography variant="body2" sx={{ color: '#cccccc', mb: 2 }}>
-              Test MCP tool discovery and execution
+              Test MCP-style tool discovery and execution
             </Typography>
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
               <Button
@@ -597,7 +597,7 @@ const RightPanel: React.FC<RightPanelProps> = ({
                   '&:hover': { borderColor: '#0D9488', backgroundColor: 'rgba(13, 148, 136, 0.1)' }
                 }}
               >
-                Open MCP Panel
+                Open Tools Panel
               </Button>
             </Box>
           </AccordionDetails>

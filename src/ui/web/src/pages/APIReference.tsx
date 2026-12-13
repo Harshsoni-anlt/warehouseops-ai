@@ -63,7 +63,7 @@ const APIReference: React.FC = () => {
       ]
     },
     {
-      name: "MCP Framework",
+      name: "MCP-style Tools",
       description: "In-process tool discovery and execution",
       endpoints: [
         { method: "GET", path: "/api/v1/mcp/tools", description: "Discover available tools" },
@@ -132,7 +132,7 @@ const APIReference: React.FC = () => {
     },
     {
       title: "Tool Discovery",
-      description: "Discover available MCP tools",
+      description: "Discover available MCP-style tools",
       method: "GET",
       path: "/api/v1/mcp/tools",
       request: null,
@@ -232,7 +232,7 @@ const APIReference: React.FC = () => {
           Routes and examples
         </Typography>
         <Typography variant="body1" sx={{ mb: 2 }}>
-          The main routes of the WarehouseOps AI API: chat, agent operations, MCP tools, reasoning and authentication.
+          The main routes of the WarehouseOps AI API: chat, agent operations, MCP-style tools, reasoning and authentication.
         </Typography>
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 3 }}>
           <Chip label="REST API" color="primary" />

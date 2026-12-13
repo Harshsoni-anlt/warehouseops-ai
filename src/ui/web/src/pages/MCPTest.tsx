@@ -7,7 +7,7 @@ const MCPTestPage: React.FC = () => {
     <Container maxWidth="xl" sx={{ py: 3 }}>
       <Box sx={{ mb: 3 }}>
         <Typography variant="h4" component="h1" gutterBottom>
-          MCP Testing Dashboard
+          MCP-style Tools
         </Typography>
         <Typography variant="body1" color="text.secondary">
           Test and explore the MCP-style tool adapters the agents call in-process

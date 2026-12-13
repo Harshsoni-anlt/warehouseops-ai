@@ -48,7 +48,7 @@ const navGroups: { label: string; items: { text: string; icon: React.ReactNode; 
   {
     label: 'System',
     items: [
-      { text: 'MCP Tools', icon: <HubOutlined fontSize="small" />, path: '/mcp-test' },
+      { text: 'MCP-style Tools', icon: <HubOutlined fontSize="small" />, path: '/mcp-test' },
       { text: 'Documentation', icon: <MenuBookOutlined fontSize="small" />, path: '/documentation' },
     ],
   },

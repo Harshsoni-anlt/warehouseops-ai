@@ -32,15 +32,15 @@ const statCards = [
   { key: 'inventory', label: 'inventory SKUs',   hint: 'Product catalogue with locations and reorder points' },
   { key: 'movements', label: 'days of demand',   hint: 'Stock movements with weekday and seasonal patterns' },
   { key: 'equipment', label: 'equipment assets', hint: 'Forklifts, AMRs, AGVs, chargers, conveyors' },
-  { key: 'mcp',       label: 'MCP tools',        hint: 'Agent actions as MCP-style tools, discovered and called in-process' },
+  { key: 'mcp',       label: 'MCP-style tools',  hint: 'Agent actions as MCP-style tools, discovered and called in-process' },
 ];
 
 const flow = [
   ['You ask', 'plain language'],
   ['Planner', 'picks the agents'],
-  ['MCP tools', 'safe actions'],
+  ['MCP-style tools', 'safe actions'],
   ['SQLite', 'facts from your rows'],
-  ['Answer', 'grounded in data'],
+  ['Answer', 'in plain words'],
 ];
 
 const Overview: React.FC = () => {
@@ -97,8 +97,8 @@ const Overview: React.FC = () => {
               </Typography>
               <Typography variant="body1" sx={{ fontSize: '1.0625rem', maxWidth: 560, mb: 3.5 }}>
                 Ask a question — a planner routes it to specialist agents for inventory,
-                equipment, safety, forecasting and documents. They query the live database
-                and answer with grounded results, not guesses.
+                equipment, safety, forecasting and documents. They query the live database;
+                stock answers come from its rows, not the model.
               </Typography>
               <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap', gap: 1.5 }}>
                 <Button size="large" variant="contained" endIcon={<ArrowForwardRounded />} onClick={() => navigate('/chat')}>
