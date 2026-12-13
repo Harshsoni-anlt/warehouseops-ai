@@ -152,5 +152,8 @@ def test_documentation_quotes_no_unmeasured_figures():
     # Nothing queries ChromaDB yet, so no step or diagram shows retrieval reading vectors.
     assert "ChromaDB (semantic)" not in readme
     assert "SQLite + vectors" not in (pages / "Overview.tsx").read_text()
+    assert "semantic search (ChromaDB)" not in readme and "cuVS" not in page
+    # The Documentation page shows the upstream diagram; it must not call it this build.
+    assert "The diagram above shows the complete system architecture" not in page
     # Start Here's sparklines were fixed arrays drawn as if they were live trends.
     assert "spark:" not in (pages / "Overview.tsx").read_text()

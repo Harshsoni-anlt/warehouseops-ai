@@ -83,7 +83,7 @@ const ArchitectureDiagramDisplay: React.FC = () => {
     <Box
       component="img"
       src="/architecture-diagram.png"
-      alt="WarehouseOps AI System Architecture"
+      alt="Upstream reference architecture diagram"
       onError={() => setImageError(true)}
       sx={{
         maxWidth: '100%',
@@ -177,7 +177,7 @@ const Documentation: React.FC = () => {
       icon: <SecurityIcon />
     },
     {
-      name: "Hybrid RAG System",
+      name: "Retrieval",
       description: "SQLite queries. The hybrid retriever's ChromaDB step is a placeholder that returns no results.",
       status: "Vector search not wired in",
       icon: <StorageIcon />
@@ -411,12 +411,11 @@ const Documentation: React.FC = () => {
         <AccordionDetails>
           <Box sx={{ mb: 4 }}>
             <Typography variant="h5" gutterBottom>
-              🏗️ Complete System Architecture Diagram
+              🏗️ Upstream Reference Architecture
             </Typography>
             <Typography variant="body1" sx={{ mb: 3 }}>
-              The WarehouseOps AI operational assistant system architecture, showing all major components, 
-              data flows, and integrations. This diagram illustrates the complete system from user interaction through 
-              AI services, agent orchestration, data processing pipelines, and storage layers.
+              The upstream reference architecture this project is built on, shown for context. This build
+              swaps most of its services for local, free ones; the list below is what runs here.
             </Typography>
             
             {/* Architecture Diagram */}
@@ -434,21 +433,20 @@ const Documentation: React.FC = () => {
             >
               <ArchitectureDiagramDisplay />
               <Typography variant="caption" color="text.secondary" sx={{ mt: 2, display: 'block' }}>
-                Complete system architecture showing user interfaces, AI services, agent orchestration, 
-                document processing pipeline, forecasting system, hybrid RAG, and data storage layers
+                Upstream reference architecture. Not everything in it runs in this build.
               </Typography>
             </Paper>
 
             <Alert severity="info" sx={{ mb: 3 }}>
               <AlertTitle>📋 Architecture Components</AlertTitle>
               <Typography variant="body2">
-                The diagram above shows the complete system architecture including:
+                What this build runs:
               </Typography>
               <List dense sx={{ mt: 1 }}>
                 <ListItem sx={{ py: 0 }}>
                   <ListItemText 
                     primary="User Interaction Layer" 
-                    secondary="Frontend (Port 3001), API Gateway (Port 8001), Security (JWT, RBAC), MCP Integration Layer"
+                    secondary="Frontend (Port 3001), API (Port 8000), Security (JWT, RBAC), MCP Integration Layer"
                   />
                 </ListItem>
                 <ListItem sx={{ py: 0 }}>
@@ -582,7 +580,7 @@ const Documentation: React.FC = () => {
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <SecurityIcon color="primary" />
-            NeMo Guardrails
+            Guardrails
           </Typography>
         </AccordionSummary>
         <AccordionDetails>
@@ -1473,7 +1471,7 @@ const Documentation: React.FC = () => {
                 <Card variant="outlined">
                   <CardContent>
                     <Typography variant="subtitle1" gutterBottom>SQLite</Typography>
-                    <Typography variant="body2">Structured data with time-series capabilities for IoT telemetry</Typography>
+                    <Typography variant="body2">Structured data, including equipment telemetry</Typography>
                   </CardContent>
                 </Card>
               </Grid>
@@ -1481,7 +1479,7 @@ const Documentation: React.FC = () => {
                 <Card variant="outlined">
                   <CardContent>
                     <Typography variant="subtitle1" gutterBottom>ChromaDB Vector DB</Typography>
-                    <Typography variant="body2">GPU-accelerated semantic search with  cuVS</Typography>
+                    <Typography variant="body2">Local and persistent; retrieval does not query it yet</Typography>
                   </CardContent>
                 </Card>
               </Grid>

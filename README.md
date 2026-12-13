@@ -120,7 +120,7 @@ Enterprise "agentic operations" demos usually assume a GPU cluster, a managed ve
 | Relational data | PostgreSQL / TimescaleDB | **SQLite** (single file, auto-seeded) |
 | Forecasting | GPU training cluster | **scikit-learn** on CPU |
 | Orchestration | Same | **LangGraph** planner + MCP-style tool discovery |
-| Guardrails | Same | **Pattern rules** on every input and answer; the NeMo Guardrails SDK is optional (`USE_NEMO_GUARDRAILS_SDK`, off by default) and currently falls back to them |
+| Guardrails | Hosted guardrails API or framework | **Pattern rules** check chat messages and answers; the NeMo Guardrails SDK is optional (`USE_NEMO_GUARDRAILS_SDK`, off by default) and currently falls back to them |
 
 Every backend was swapped behind a stable interface, so the multi-agent design, tool routing, guardrails and web console are unchanged — only the infrastructure got cheaper.
 
@@ -144,8 +144,8 @@ Every backend was swapped behind a stable interface, so the multi-agent design, 
 
 - **Planner** — a LangGraph state machine picks the agent and composes the answer. Routing is rule-based and scored (`src/api/graphs/intent_rules.py`), with the matched terms surfaced in the UI so you can see *why* a question went where it did.
 - **Agents** — inventory, equipment, operations, safety, forecasting and document extraction, each with its own tools and data.
-- **Retrieval** — exact SQL lookups (SQLite) plus semantic search (ChromaDB) over indexed documents.
-- **Guardrails & memory** — programmable input/output rails and conversation memory wrap the whole flow.
+- **Retrieval** — SQL lookups against SQLite. ChromaDB is set up, but retrieval does not query it yet.
+- **Guardrails & memory** — pattern-rule checks on chat messages and answers, plus conversation memory.
 
 ---
 

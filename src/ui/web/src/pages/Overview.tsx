@@ -222,7 +222,7 @@ const Overview: React.FC = () => {
               <Typography variant="body2" sx={{ mb: 2 }}>
                 This demo ships with a synthetic snack-distribution warehouse — but it isn’t
                 locked to it. Download a CSV template, fill it from your WMS export, upload,
-                and the agents answer about <em>your</em> operation.
+                and the pages and answers that read inventory, demand or equipment include <em>your</em> rows.
               </Typography>
               <Stack spacing={0.75}>
                 {[

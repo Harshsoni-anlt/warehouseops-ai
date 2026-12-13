@@ -75,7 +75,7 @@ const Safety: React.FC = () => {
       width: 120,
       renderCell: (params) => {
         const severity = params.value;
-        const color = severity === 'high' ? 'error' : 
+        const color = ['high', 'critical'].includes(severity) ? 'error' : 
                      severity === 'medium' ? 'warning' : 'info';
         return <Chip label={severity} color={color} size="small" />;
       },
