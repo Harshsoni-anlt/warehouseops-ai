@@ -122,7 +122,7 @@ Enterprise "agentic operations" demos usually assume a GPU cluster, a managed ve
 | Orchestration | Same | **LangGraph** planner + MCP-style tool discovery |
 | Guardrails | Hosted guardrails API or framework | **Pattern rules** check chat messages and answers; the NeMo Guardrails SDK is optional (`USE_NEMO_GUARDRAILS_SDK`, off by default) and currently falls back to them |
 
-Every backend was swapped behind a stable interface, so the multi-agent design, tool routing, guardrails and web console are unchanged — only the infrastructure got cheaper.
+Every backend was swapped behind a stable interface, so the multi-agent design, tool routing and web console are unchanged; only the infrastructure got cheaper.
 
 ## Architecture
 

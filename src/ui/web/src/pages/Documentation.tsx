@@ -589,7 +589,7 @@ const Documentation: React.FC = () => {
               🛡️ Content Safety & Compliance Protection
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
-              The system validates every user input and AI response with <strong>pattern-based matching</strong>.
+              <strong>Pattern-based matching</strong> checks chat messages and answers.
               A <strong>NeMo Guardrails SDK</strong> (Colang) path exists but currently falls back to pattern matching; see Implementation below.
             </Typography>
             <Alert severity="info" sx={{ mb: 3 }}>
@@ -597,7 +597,7 @@ const Documentation: React.FC = () => {
               <Typography variant="body2">
                 • Pattern-based matching; the SDK path currently falls back to it<br/>
                 • 88 protection patterns across 5 categories<br/>
-                • Real-time input/output validation<br/>
+                • Checks on chat messages and answers<br/>
                 • Automatic fallback on errors
               </Typography>
             </Alert>
