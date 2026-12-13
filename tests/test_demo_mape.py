@@ -118,6 +118,6 @@ def test_no_metrics_when_nothing_is_trained(db):
 
 def test_real_time_forecast_is_repeatable(db):
     svc = _service()
-    first = run(svc.get_real_time_forecast("FRI001", 7))
-    again = run(svc.get_real_time_forecast("FRI001", 7))
+    first = run(svc.get_real_time_forecast("CCH001", 7))
+    again = run(svc.get_real_time_forecast("CCH001", 7))
     assert first["predictions"] == again["predictions"]

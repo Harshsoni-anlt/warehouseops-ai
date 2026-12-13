@@ -48,7 +48,7 @@ persona:
     Intent options: forecast, reorder_recommendation, model_performance, dashboard, business_intelligence
 
     Examples:
-    - "What's the forecast for SKU FRI001?" → {{"intent": "forecast", "entities": {{"sku": "FRI001"}}}}
+    - "What's the forecast for SKU CCH001?" → {{"intent": "forecast", "entities": {{"sku": "CCH001"}}}}
     - "Show me reorder recommendations" → {{"intent": "reorder_recommendation", "entities": {{}}}}
     - "What's the model performance?" → {{"intent": "model_performance", "entities": {{}}}}
 
@@ -121,10 +121,10 @@ entities:
   - model_type
 
 examples:
-  - query: "What's the forecast for SKU FRI001?"
+  - query: "What's the forecast for SKU CCH001?"
     intent: "forecast"
     entities:
-      sku: "FRI001"
+      sku: "CCH001"
   - query: "Show me reorder recommendations for high-priority items"
     intent: "reorder_recommendation"
     entities:

@@ -41,9 +41,9 @@ const InventoryPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [brandFilter, setBrandFilter] = useState('all');
+  const [prefixFilter, setPrefixFilter] = useState('all');
   const [tabValue, setTabValue] = useState(0);
-  const [brands, setBrands] = useState<string[]>(['all']);
+  const [prefixes, setPrefixes] = useState<string[]>(['all']);
 
   useEffect(() => {
     fetchInventoryItems();
@@ -61,13 +61,13 @@ const InventoryPage: React.FC = () => {
       );
     }
 
-    // Filter by brand
-    if (brandFilter !== 'all') {
-      filtered = filtered.filter(item => item.sku.startsWith(brandFilter));
+    // Filter by SKU prefix
+    if (prefixFilter !== 'all') {
+      filtered = filtered.filter(item => item.sku.startsWith(prefixFilter));
     }
 
     setFilteredItems(filtered);
-  }, [inventoryItems, searchTerm, brandFilter]);
+  }, [inventoryItems, searchTerm, prefixFilter]);
 
   useEffect(() => {
     filterItems();
@@ -80,16 +80,16 @@ const InventoryPage: React.FC = () => {
       const items = await inventoryAPI.getAllItems();
       setInventoryItems(items);
       
-      // Dynamically extract brands from actual SKUs
-      const uniqueBrands = new Set<string>(['all']);
+      // The SKU prefixes present in the data
+      const uniquePrefixes = new Set<string>(['all']);
       items.forEach(item => {
-        // Extract brand prefix (first 3 characters of SKU)
+        // The first three characters of the SKU
         if (item.sku && item.sku.length >= 3) {
-          const brandPrefix = item.sku.substring(0, 3).toUpperCase();
-          uniqueBrands.add(brandPrefix);
+          const prefix = item.sku.substring(0, 3).toUpperCase();
+          uniquePrefixes.add(prefix);
         }
       });
-      setBrands(Array.from(uniqueBrands).sort((a, b) => a.localeCompare(b)));
+      setPrefixes(Array.from(uniquePrefixes).sort((a, b) => a.localeCompare(b)));
     } catch (err) {
       setError('Failed to fetch inventory items');
       // console.error('Error fetching inventory items:', err);
@@ -102,8 +102,8 @@ const InventoryPage: React.FC = () => {
     return inventoryItems.filter(item => item.quantity < item.reorder_point);
   };
 
-  const getBrandItems = (brand: string) => {
-    return inventoryItems.filter(item => item.sku.startsWith(brand));
+  const getPrefixItems = (prefix: string) => {
+    return inventoryItems.filter(item => item.sku.startsWith(prefix));
   };
 
   const getStockStatus = (item: InventoryItem) => {
@@ -201,7 +201,7 @@ const InventoryPage: React.FC = () => {
                 SKU prefixes
               </Typography>
               <Typography variant="h4">
-                {brands.length - 1}
+                {prefixes.length - 1}
               </Typography>
             </CardContent>
           </Card>
@@ -231,13 +231,13 @@ const InventoryPage: React.FC = () => {
               <FormControl fullWidth>
                 <InputLabel>SKU prefix</InputLabel>
                 <Select
-                  value={brandFilter}
+                  value={prefixFilter}
                   label="SKU prefix"
-                  onChange={(e) => setBrandFilter(e.target.value)}
+                  onChange={(e) => setPrefixFilter(e.target.value)}
                 >
-                  {brands.map((brand) => (
-                    <MenuItem key={brand} value={brand}>
-                      {brand === 'all' ? 'All prefixes' : brand}
+                  {prefixes.map((prefix) => (
+                    <MenuItem key={prefix} value={prefix}>
+                      {prefix === 'all' ? 'All prefixes' : prefix}
                     </MenuItem>
                   ))}
                 </Select>
@@ -263,9 +263,9 @@ const InventoryPage: React.FC = () => {
               </Badge>
             } 
           />
-          <Tab label="LAY SKUs" />
-          <Tab label="DOR SKUs" />
-          <Tab label="CHE SKUs" />
+          <Tab label="PCH SKUs" />
+          <Tab label="TCH SKUs" />
+          <Tab label="CSN SKUs" />
         </Tabs>
       </Box>
 
@@ -279,17 +279,17 @@ const InventoryPage: React.FC = () => {
         <InventoryTable items={getLowStockItems()} />
       </TabPanel>
 
-      {/* Brand Tabs */}
+      {/* SKU prefix tabs */}
       <TabPanel value={tabValue} index={2} idPrefix="inventory">
-        <InventoryTable items={getBrandItems('LAY')} />
+        <InventoryTable items={getPrefixItems('PCH')} />
       </TabPanel>
 
       <TabPanel value={tabValue} index={3} idPrefix="inventory">
-        <InventoryTable items={getBrandItems('DOR')} />
+        <InventoryTable items={getPrefixItems('TCH')} />
       </TabPanel>
 
       <TabPanel value={tabValue} index={4} idPrefix="inventory">
-        <InventoryTable items={getBrandItems('CHE')} />
+        <InventoryTable items={getPrefixItems('CSN')} />
       </TabPanel>
     </Box>
   );

@@ -21,7 +21,7 @@ def run(coro):
 ROWS = [
     ("ACM-1001", "Acme Steel Bolts M8x40", 4200, "Zone A-Aisle 3-Rack 1", 800),
     ("ACM-1002", "Acme Steel Nuts M8", 120, "Zone A-Aisle 3-Rack 2", 500),
-    ("DOR001", "Nacho Cheese Tortilla Chips", 1120, "Zone B-Aisle 2", 180),
+    ("TCH001", "Nacho Cheese Tortilla Chips", 1120, "Zone B-Aisle 2", 180),
 ]
 
 
