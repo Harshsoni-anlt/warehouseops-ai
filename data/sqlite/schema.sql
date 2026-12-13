@@ -316,18 +316,18 @@ ON CONFLICT (sku) DO UPDATE SET
 
 -- ---------- Seed: equipment assets ----------
 INSERT INTO equipment_assets (asset_id, type, model, zone, status, owner_user, next_pm_due) VALUES
-  ('FL-01', 'forklift', 'Toyota 8FGU25', 'Zone A', 'available', NULL, datetime('now','+30 days')),
-  ('FL-02', 'forklift', 'Toyota 8FGU25', 'Zone B', 'assigned', 'operator1', datetime('now','+15 days')),
-  ('FL-03', 'forklift', 'Hyster H2.5XM', 'Loading Dock', 'maintenance', NULL, datetime('now','+7 days')),
-  ('AMR-001', 'amr', 'MiR-250', 'Zone A', 'available', NULL, datetime('now','+45 days')),
-  ('AMR-002', 'amr', 'MiR-250', 'Zone B', 'charging', NULL, datetime('now','+30 days')),
-  ('AGV-01', 'agv', 'Kiva Systems', 'Assembly Line', 'assigned', 'operator2', datetime('now','+60 days')),
-  ('SCN-01', 'scanner', 'Honeywell CT60', 'Zone A', 'assigned', 'operator1', datetime('now','+90 days')),
-  ('SCN-02', 'scanner', 'Honeywell CT60', 'Zone B', 'available', NULL, datetime('now','+90 days')),
+  ('FL-01', 'forklift', 'Counterbalance Forklift 2.5t', 'Zone A', 'available', NULL, datetime('now','+30 days')),
+  ('FL-02', 'forklift', 'Counterbalance Forklift 2.5t', 'Zone B', 'assigned', 'operator1', datetime('now','+15 days')),
+  ('FL-03', 'forklift', 'Diesel Forklift 2.5t', 'Loading Dock', 'maintenance', NULL, datetime('now','+7 days')),
+  ('AMR-001', 'amr', 'AMR 250kg', 'Zone A', 'available', NULL, datetime('now','+45 days')),
+  ('AMR-002', 'amr', 'AMR 250kg', 'Zone B', 'charging', NULL, datetime('now','+30 days')),
+  ('AGV-01', 'agv', 'Drive-unit AGV', 'Assembly Line', 'assigned', 'operator2', datetime('now','+60 days')),
+  ('SCN-01', 'scanner', 'Handheld Scanner', 'Zone A', 'assigned', 'operator1', datetime('now','+90 days')),
+  ('SCN-02', 'scanner', 'Handheld Scanner', 'Zone B', 'available', NULL, datetime('now','+90 days')),
   ('CHG-01', 'charger', 'Forklift Charger', 'Charging Station', 'available', NULL, datetime('now','+180 days')),
   ('CHG-02', 'charger', 'AMR Charger', 'Charging Station', 'available', NULL, datetime('now','+180 days')),
   ('CONV-01', 'conveyor', 'Belt Conveyor 3m', 'Assembly Line', 'available', NULL, datetime('now','+120 days')),
-  ('HUM-01', 'humanoid', 'Boston Dynamics Stretch', 'Zone A', 'maintenance', NULL, datetime('now','+14 days'))
+  ('HUM-01', 'humanoid', 'Humanoid Picker', 'Zone A', 'maintenance', NULL, datetime('now','+14 days'))
 ON CONFLICT (asset_id) DO UPDATE SET
   type = excluded.type, model = excluded.model, zone = excluded.zone,
   status = excluded.status, owner_user = excluded.owner_user,

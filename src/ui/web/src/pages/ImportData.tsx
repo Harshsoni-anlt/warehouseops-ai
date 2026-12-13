@@ -53,8 +53,8 @@ const DATASETS: {
     optional: ['model', 'zone', 'status', 'owner_user'],
     unlocks: 'Asset status, maintenance schedule, utilisation',
     sample: [
-      ['FL-01', 'forklift', 'Toyota 8FGU25', 'Zone A', 'available', ''],
-      ['AMR-01', 'amr', 'MiR-250', 'Zone B', 'charging', ''],
+      ['FL-01', 'forklift', 'Counterbalance Forklift 2.5t', 'Zone A', 'available', ''],
+      ['AMR-01', 'amr', 'AMR 250kg', 'Zone B', 'charging', ''],
     ],
   },
 ];
