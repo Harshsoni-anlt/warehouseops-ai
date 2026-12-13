@@ -141,7 +141,7 @@ const MCPIntegrationGuide: React.FC = () => {
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <ArchitectureIcon color="primary" />
-            MCP Framework Overview
+            MCP-style Tools Overview
           </Typography>
         </AccordionSummary>
         <AccordionDetails>

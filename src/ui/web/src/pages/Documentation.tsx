@@ -159,7 +159,7 @@ const Documentation: React.FC = () => {
       icon: <CloudIcon />
     },
     {
-      name: "MCP Framework",
+      name: "MCP-style Tools",
       description: "MCP-style tool adapters with dynamic discovery and in-process execution",
       status: "✅ Implemented",
       icon: <BuildIcon />
@@ -246,14 +246,14 @@ const Documentation: React.FC = () => {
       ]
     },
     {
-      category: "MCP Framework",
+      category: "MCP-style Tools",
       endpoints: [
         { method: "GET", path: "/api/v1/mcp/tools", description: "Discover available tools" },
         { method: "POST", path: "/api/v1/mcp/tools/search", description: "Search tools by query" },
         { method: "POST", path: "/api/v1/mcp/tools/execute", description: "Execute a specific tool (note: endpoint is /tools/execute)" },
-        { method: "GET", path: "/api/v1/mcp/status", description: "MCP system status" },
-        { method: "POST", path: "/api/v1/mcp/test-workflow", description: "Test MCP workflow execution" },
-        { method: "GET", path: "/api/v1/mcp/agents", description: "List MCP agents" },
+        { method: "GET", path: "/api/v1/mcp/status", description: "Tool discovery status" },
+        { method: "POST", path: "/api/v1/mcp/test-workflow", description: "Test a workflow end to end" },
+        { method: "GET", path: "/api/v1/mcp/agents", description: "Agents and their adapter state" },
         { method: "POST", path: "/api/v1/mcp/discovery/refresh", description: "Refresh tool discovery" }
       ]
     },
@@ -347,7 +347,7 @@ const Documentation: React.FC = () => {
         </Typography>
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 3 }}>
           <Chip label="LLM inference" color="primary" />
-          <Chip label="MCP Framework" color="secondary" />
+          <Chip label="MCP-style tools" color="secondary" />
           <Chip label="Multi-Agent" color="info" />
           <Chip label="SQL retrieval" color="warning" />
           <Chip label="Pattern-rule guardrails" color="error" />
@@ -446,7 +446,7 @@ const Documentation: React.FC = () => {
                 <ListItem sx={{ py: 0 }}>
                   <ListItemText 
                     primary="User Interaction Layer" 
-                    secondary="Frontend (Port 3001), API (Port 8000), Security (JWT, RBAC), MCP Integration Layer"
+                    secondary="Frontend (Port 3001), API (Port 8000), Security (JWT, RBAC), MCP-style Tool Layer"
                   />
                 </ListItem>
                 <ListItem sx={{ py: 0 }}>
@@ -1150,8 +1150,8 @@ const Documentation: React.FC = () => {
                   <List>
                     <ListItem>
                       <ListItemText 
-                        primary="Complete MCP Adapter Migration" 
-                        secondary="Migrate remaining WMS, IoT, RFID/Barcode, and Time Attendance adapters to MCP framework"
+                        primary="Complete MCP-style Adapter Migration" 
+                        secondary="Migrate remaining WMS, IoT, RFID/Barcode, and Time Attendance adapters to the MCP-style tool layer"
                       />
                     </ListItem>
                     <ListItem>
@@ -1259,7 +1259,7 @@ const Documentation: React.FC = () => {
                     <ListItem>
                       <ListItemText 
                         primary="Planner/Router Agent" 
-                        secondary="Intent classification, context management, response synthesis, MCP tool routing"
+                        secondary="Intent classification, context management, response synthesis, MCP-style tool routing"
                       />
                     </ListItem>
                     <ListItem>
@@ -1300,10 +1300,10 @@ const Documentation: React.FC = () => {
               <Card variant="outlined">
                 <CardContent>
                   <Typography variant="h6" gutterBottom>
-                    🔧 MCP Framework Innovation
+                    🔧 MCP-style Tools
                   </Typography>
                   <Typography variant="body2" sx={{ mb: 2 }}>
-                    Our MCP implementation provides dynamic tool discovery and execution with recent optimizations:
+                    Our MCP-style tool layer provides dynamic tool discovery and execution with recent optimizations:
                   </Typography>
                   <List dense>
                     <ListItem>
@@ -1315,7 +1315,7 @@ const Documentation: React.FC = () => {
                     <ListItem>
                       <ListItemText 
                         primary="Real Tool Execution" 
-                        secondary="All MCP tools now execute with actual database data"
+                        secondary="All MCP-style tools now execute with actual database data"
                       />
                     </ListItem>
                     <ListItem>
@@ -1524,7 +1524,7 @@ const Documentation: React.FC = () => {
                         MCP Integration Guide
                       </Button>
                       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                        MCP tool adapters: what is wired in, the API routes, and best practices
+                        MCP-style tool adapters: what is wired in, the API routes, and best practices
                       </Typography>
                     </ListItem>
                     <ListItem>
@@ -1615,7 +1615,7 @@ const Documentation: React.FC = () => {
       {/* Footer */}
       <Box sx={{ mt: 4, pt: 3, borderTop: 1, borderColor: 'divider' }}>
         <Typography variant="body2" color="text.secondary" align="center">
-          WarehouseOps AI - Built with LLM inference, MCP Framework, pattern-rule guardrails, and Modern Web Technologies
+          WarehouseOps AI - Built with LLM inference, MCP-style tools, pattern-rule guardrails, and Modern Web Technologies
         </Typography>
         <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, mt: 2 }}>
             <Button 

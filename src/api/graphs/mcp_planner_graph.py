@@ -636,7 +636,7 @@ class MCPPlannerGraph:
     async def _mcp_general_agent(self, state: MCPWarehouseState) -> MCPWarehouseState:
         """MCP-enhanced general agent."""
         try:
-            response = "[MCP GENERAL AGENT] Processing general query with MCP tool discovery..."
+            response = "[GENERAL AGENT] Processing general query with MCP-style tool discovery..."
             state["agent_responses"]["general"] = response
             logger.info("MCP General agent processed request")
 

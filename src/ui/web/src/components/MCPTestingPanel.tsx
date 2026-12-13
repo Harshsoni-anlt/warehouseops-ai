@@ -88,13 +88,13 @@ const MCPTestingPanel: React.FC = () => {
       setTools(toolsData.tools || []);
       
       if (toolsData.tools && toolsData.tools.length > 0) {
-        setSuccess(`Successfully loaded ${toolsData.tools.length} MCP tools`);
+        setSuccess(`Successfully loaded ${toolsData.tools.length} MCP-style tools`);
       } else {
-        setError('No MCP tools discovered. Try refreshing discovery.');
+        setError('No MCP-style tools discovered. Try refreshing discovery.');
       }
       
     } catch (err: any) {
-      setError(`Failed to load MCP data: ${err.message}`);
+      setError(`Failed to load tool data: ${err.message}`);
     } finally {
       setLoading(false);
     }
@@ -188,7 +188,7 @@ const MCPTestingPanel: React.FC = () => {
   return (
     <Box sx={{ p: 2 }}>
       <Typography variant="h5" gutterBottom>
-        MCP Testing Panel
+        Tool Testing Panel
       </Typography>
       
       {error && (
@@ -209,7 +209,7 @@ const MCPTestingPanel: React.FC = () => {
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom>
-                MCP Framework Status
+                MCP-style Tools Status
               </Typography>
               
               {mcpStatus ? (
@@ -385,11 +385,11 @@ const MCPTestingPanel: React.FC = () => {
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom>
-                MCP Workflow Testing
+                Workflow Testing
               </Typography>
               
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Test the complete MCP workflow with sample messages:
+                Test the complete workflow with sample messages:
               </Typography>
               
               <Box sx={{ display: 'flex', gap: 1, mb: 2, flexWrap: 'wrap' }}>

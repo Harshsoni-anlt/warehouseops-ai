@@ -289,7 +289,7 @@ async def get_mcp_agents():
             # many tools discovery holds from it. Not whether the agent can answer.
             registered = source in tool_discovery.discovery_sources
             return {
-                "status": "MCP adapter registered" if registered else "no MCP adapter",
+                "status": "MCP-style adapter registered" if registered else "no MCP-style adapter",
                 "mcp_enabled": registered,
                 "tools_available": len(agent_tools) > 0,
                 "tool_count": len(agent_tools),
@@ -302,9 +302,9 @@ async def get_mcp_agents():
                 "safety": agent("safety_action_tools", safety_tools),
                 "forecasting": agent("forecasting_action_tools", forecasting_tools),
                 "document": {
-                    "status": "no MCP adapter",
+                    "status": "no MCP-style adapter",
                     "mcp_enabled": False,
-                    "note": "Document processing uses direct API endpoints, not MCP tools",
+                    "note": "Document processing uses direct API endpoints, not MCP-style tools",
                 },
             }
         }

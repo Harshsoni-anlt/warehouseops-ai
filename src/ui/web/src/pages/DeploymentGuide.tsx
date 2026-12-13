@@ -319,7 +319,7 @@ const DeploymentGuide: React.FC = () => {
                     </ListItem>
                     <ListItem>
                       <ListItemText 
-                        primary="MCP Tool Discovery Fails" 
+                        primary="MCP-style Tool Discovery Fails" 
                         secondary="Check adapter registration and tool definitions"
                       />
                     </ListItem>

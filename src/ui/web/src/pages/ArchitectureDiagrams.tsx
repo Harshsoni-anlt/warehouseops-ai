@@ -81,7 +81,7 @@ const ArchitectureDiagrams: React.FC = () => {
     {
       name: "Multi-Agent System",
       description: "LangGraph-orchestrated multi-agent system with specialized agents",
-      technologies: ["LangGraph", "LLM inference", "MCP Framework", "Python"],
+      technologies: ["LangGraph", "LLM inference", "MCP-style tools", "Python"],
       responsibilities: [
         "Intent classification and routing",
         "Agent orchestration and coordination",
@@ -94,7 +94,7 @@ const ArchitectureDiagrams: React.FC = () => {
     {
       name: "Specialized Agents",
       description: "Domain-specific agents for equipment, operations, and safety",
-      technologies: ["Python", "MCP Tools", "LLM inference", "Custom Logic"],
+      technologies: ["Python", "MCP-style tools", "LLM inference", "Custom Logic"],
       responsibilities: [
         "Equipment & Asset Operations",
         "Operations Coordination",
@@ -105,7 +105,7 @@ const ArchitectureDiagrams: React.FC = () => {
       ]
     },
     {
-      name: "MCP Framework",
+      name: "MCP-style Tools",
       description: "MCP-style tool adapters with dynamic discovery and in-process execution; nothing speaks the MCP wire protocol",
       technologies: ["Python", "Tool Registry"],
       responsibilities: [
@@ -194,16 +194,16 @@ const ArchitectureDiagrams: React.FC = () => {
     {
       step: 5,
       title: "Tool Discovery",
-      description: "MCP framework discovers available tools for the task",
-      components: ["MCP Server", "Tool Registry", "Service Discovery"],
-      details: "MCP framework queries tool registry to find relevant tools for the agent's task"
+      description: "The tool discovery service finds the tools for the task",
+      components: ["Tool Discovery Service", "Tool adapters"],
+      details: "The tool discovery service searches the tools its adapters registered for the ones relevant to the agent's task"
     },
     {
       step: 6,
       title: "Tool Execution",
-      description: "Selected tools are executed with proper parameters",
-      components: ["MCP Client", "Tool Binding", "Execution Engine"],
-      details: "Tools are bound to execution context and executed with validated parameters"
+      description: "The agent runs the selected tools in-process",
+      components: ["Tool Discovery Service", "Tool adapters"],
+      details: "The tool discovery service passes each call to the adapter that registered the tool, which runs it in-process"
     },
     {
       step: 7,
@@ -242,7 +242,7 @@ const ArchitectureDiagrams: React.FC = () => {
       { name: "Frontend", type: "UI Layer", color: "#1976d2" },
       { name: "API Gateway", type: "Gateway Layer", color: "#388e3c" },
       { name: "Multi-Agent System", type: "Processing Layer", color: "#f57c00" },
-      { name: "MCP Framework", type: "Tool Layer", color: "#7b1fa2" },
+      { name: "MCP-style Tools", type: "Tool Layer", color: "#7b1fa2" },
       { name: "Data Layer", type: "Storage Layer", color: "#d32f2f" },
       { name: "External Systems", type: "Integration Layer", color: "#455a64" },
       { name: "Monitoring", type: "Observability Layer", color: "#00796b" }
@@ -258,15 +258,15 @@ const ArchitectureDiagrams: React.FC = () => {
   };
 
   const mcpArchitecture = {
-    title: "MCP Framework Architecture",
-    description: "Model Context Protocol framework showing tool discovery, binding, and execution",
+    title: "MCP-style Tool Architecture",
+    description: "MCP-style tool layer showing tool discovery and in-process execution",
     components: [
-      "MCP Server (Tool Registration)",
-      "MCP Client (Multi-Server Communication)",
+      "MCP Server (in code, not wired in)",
+      "MCP Client (in code, not wired in)",
       "Tool Discovery Service (Dynamic Registration)",
-      "Tool Binding Service (Intelligent Binding)",
-      "Tool Routing Service (Context-Aware Routing)",
-      "Service Discovery Registry (Health Monitoring)"
+      "Tool Binding Service (in code, not wired in)",
+      "Tool Routing Service (in code, not wired in)",
+      "Service Discovery Registry (in code, not wired in)"
     ]
   };
 
@@ -290,13 +290,13 @@ const ArchitectureDiagrams: React.FC = () => {
         </Typography>
         <Typography variant="body1" sx={{ mb: 2 }}>
           Visual documentation of the WarehouseOps AI architecture, 
-          including system components, data flow, agent interactions, and MCP framework design.
+          including system components, data flow, agent interactions, and the MCP-style tool layer.
         </Typography>
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 3 }}>
           <Chip label="System Architecture" color="primary" />
           <Chip label="Data Flow" color="secondary" />
           <Chip label="Agent Interactions" color="info" />
-          <Chip label="MCP Framework" color="warning" />
+          <Chip label="MCP-style Tools" color="warning" />
         </Box>
       </Box>
 
@@ -519,7 +519,7 @@ const ArchitectureDiagrams: React.FC = () => {
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <BuildIcon color="primary" />
-            MCP Framework Architecture
+            MCP-style Tool Architecture
           </Typography>
         </AccordionSummary>
         <AccordionDetails>
@@ -542,7 +542,7 @@ const ArchitectureDiagrams: React.FC = () => {
                       <Typography variant="h6">{component}</Typography>
                     </Box>
                     <Typography variant="body2" color="text.secondary">
-                      Core component of the MCP framework providing essential functionality for tool management and execution.
+                      Part of the MCP-style tool layer.
                     </Typography>
                   </CardContent>
                 </Card>
@@ -624,8 +624,8 @@ const ArchitectureDiagrams: React.FC = () => {
                     </ListItem>
                     <ListItem>
                       <ListItemText 
-                        primary="MCP Framework" 
-                        secondary="Model Context Protocol for tool discovery and execution"
+                        primary="MCP-style Tools" 
+                        secondary="MCP-style tool discovery and in-process execution"
                       />
                     </ListItem>
                   </List>

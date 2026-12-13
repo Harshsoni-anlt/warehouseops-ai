@@ -112,8 +112,8 @@ def test_metrics_endpoint_serves_no_unset_gauges():
         status = _LOOP.run_until_complete(mcp.get_mcp_status())
     finally:
         mcp._mcp_services = saved
-    assert agents["safety"]["status"] == "MCP adapter registered" and agents["safety"]["mcp_enabled"]
-    assert {n for n, a in agents.items() if a["status"] != "no MCP adapter"} == {"safety"}
+    assert agents["safety"]["status"] == "MCP-style adapter registered" and agents["safety"]["mcp_enabled"]
+    assert {n for n, a in agents.items() if a["status"] != "no MCP-style adapter"} == {"safety"}
     assert [n for n, a in agents.items() if n != "safety" and a["mcp_enabled"]] == []
     assert [n for n, a in agents.items() if a.get("tool_count")] == []
     assert status["status"] == "stopped"

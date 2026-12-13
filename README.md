@@ -52,7 +52,7 @@ The code also runs against a local Ollama model with `LLM_PROVIDER=ollama`. That
 
 ## What it actually does
 
-Ask it operational questions in plain language — *"Which items are below reorder point?"*, *"Where are the Acme Steel Bolts stored?"*, *"Which forklifts are in maintenance?"* — and a planner routes the request to specialist agents that query the live database and answer with grounded results.
+Ask it operational questions in plain language — *"Which items are below reorder point?"*, *"Where are the Acme Steel Bolts stored?"*, *"Which forklifts are in maintenance?"* — and a planner routes the request to specialist agents that query the live database; stock answers come from its rows, not the model.
 
 Then **upload your own CSV** and it answers from your rows, added to the sample ones or replacing them if you switch that on.
 
@@ -92,7 +92,7 @@ Everything below is my work:
   into the reporting branch, and **filed a new incident describing the question**.
   A read query writing to the database. Added a read intent and a read-only
   incident tool.
-- The MCP registry keyed tools on a fresh UUID per discovery pass, so the 18 tools
+- The MCP-style tool registry keyed tools on a fresh UUID per discovery pass, so the 18 tools
   registered at the time had grown to 90 duplicate entries (`git show 84e10cf`).
   There are 19 now; `tests/test_mcp_tool_count.py` counts them.
 - `GET /document/status` read the database while the pipeline wrote only a JSON
@@ -260,7 +260,7 @@ These counts can be checked:
 | 19 MCP-style tools | `pytest tests/test_mcp_tool_count.py -s` | the 19 names, by adapter |
 | A PDF with no text, or with no fields found, is flagged for review, and a PDF with no text says why | `pytest tests/test_scanned_pdf.py` | one test: the function the upload route schedules, run on a PDF with no text (the stored result, the document list and the document agent's status answer must give the reason) and on the synthetic sample invoice with its LLM call failing, with no key |
 | The demo's MAPE is the Train button's hold-out MAPE | `pytest tests/test_demo_mape.py` | three tests: seeded scores match a Train run on the same rows, nothing is shown before training, the forecast repeats |
-| Four unwired stubs no longer hard-code pick accuracy, pick and pack rates or KPI figures, the metrics endpoint serves no value for a gauge that nothing sets, and the MCP Tools page shows no status or tool count that nothing computed | `pytest tests/test_no_made_up_kpis.py` | three tests: the 20 figures those stubs hard-coded (98.5%, 99.5%, 0.98 and others) are None, and the legacy operations agent's fallback answer and model context show n/a with the reason. `GET /api/v1/metrics` serves no `warehouse_` sample. With one empty adapter registered and discovery stopped, `GET /api/v1/mcp/agents` reports an adapter for that agent only and a tool for none, and `GET /api/v1/mcp/status` reports no running service. The Documentation page quotes none of the five speed-up and latency figures it carried over from upstream, nor its old tool and agent counts, nor the old forecasting and vision-model rows, no console page calls the app production-ready, and it does not say `USE_NEMO_GUARDRAILS_SDK` enables the SDK while the SDK falls back. Headcounts in two of the stubs are still fixed. |
+| Four unwired stubs no longer hard-code pick accuracy, pick and pack rates or KPI figures, the metrics endpoint serves no value for a gauge that nothing sets, and the MCP-style Tools page shows no status or tool count that nothing computed | `pytest tests/test_no_made_up_kpis.py` | three tests: the 20 figures those stubs hard-coded (98.5%, 99.5%, 0.98 and others) are None, and the legacy operations agent's fallback answer and model context show n/a with the reason. `GET /api/v1/metrics` serves no `warehouse_` sample. With one empty adapter registered and discovery stopped, `GET /api/v1/mcp/agents` reports an adapter for that agent only and a tool for none, and `GET /api/v1/mcp/status` reports no running service. The Documentation page quotes none of the five speed-up and latency figures it carried over from upstream, nor its old tool and agent counts, nor the old forecasting and vision-model rows, no console page calls the app production-ready, and it does not say `USE_NEMO_GUARDRAILS_SDK` enables the SDK while the SDK falls back. Headcounts in two of the stubs are still fixed. |
 
 The tool count reads the adapter source; it does not start the app.
 

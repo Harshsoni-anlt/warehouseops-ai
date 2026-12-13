@@ -1176,14 +1176,14 @@ class MCPPlannerGraph:
                     }
                 else:
                     response_text = str(response)
-                    state["agent_responses"]["document"] = f"[MCP DOCUMENT AGENT] {response_text}"
+                    state["agent_responses"]["document"] = f"[DOCUMENT AGENT] {response_text}"
                 logger.info("MCP Document agent processed request")
 
             except Exception as e:
                 logger.error(f"Error calling MCP document agent: {e}")
                 state["agent_responses"][
                     "document"
-                ] = f"[MCP DOCUMENT AGENT] Error processing document request: {str(e)}"
+                ] = f"[DOCUMENT AGENT] Error processing document request: {str(e)}"
 
         except Exception as e:
             logger.error(f"Error in MCP document agent: {e}")
@@ -1216,15 +1216,15 @@ class MCPPlannerGraph:
                             best_tool.tool_id, {"query": message_text}
                         )
 
-                        response = f"[MCP GENERAL AGENT] Found relevant tool '{best_tool.name}' and executed it. Result: {str(result)[:200]}..."
+                        response = f"[GENERAL AGENT] Found relevant tool '{best_tool.name}' and executed it. Result: {str(result)[:200]}..."
                     except Exception as e:
-                        response = f"[MCP GENERAL AGENT] Found relevant tool '{best_tool.name}' but execution failed: {str(e)}"
+                        response = f"[GENERAL AGENT] Found relevant tool '{best_tool.name}' but execution failed: {str(e)}"
                 else:
                     response = (
-                        "[MCP GENERAL AGENT] No relevant tools found for this query."
+                        "[GENERAL AGENT] No relevant tools found for this query."
                     )
             else:
-                response = "[MCP GENERAL AGENT] No MCP tools available. Processing general query... (stub implementation)"
+                response = "[GENERAL AGENT] No MCP-style tools available. Processing general query... (stub implementation)"
 
             state["agent_responses"]["general"] = response
             logger.info("MCP General agent processed request")

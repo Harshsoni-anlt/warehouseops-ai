@@ -2,20 +2,20 @@
 
 A modern React-based web interface for the Multi-Agent-Intelligent-Warehouse, built with Material-UI and TypeScript.
 
-##  Current Status - All Issues Fixed + MCP Integration Complete
+## Current Status
 
 **Recent Fixes Applied:**
--  **React 19.2.3 Upgrade**: Successfully upgraded from React 18.2.0 to React 19.2.3 (latest stable with security patches)
+-  **React 19 Upgrade**: upgraded from React 18.2.0 to React 19
 -  **MessageBubble Component**: Fixed syntax error (missing opening brace)
 -  **ChatInterfaceNew Component**: Fixed "event is undefined" runtime error
 -  **Equipment Assignments**: Backend endpoint working (no more 404 errors)
 -  **Build Process**: React app compiles successfully without errors
--  **ESLint**: All warnings cleaned up (0 warnings)
--  **MCP Integration**: Complete MCP framework integration with dynamic tool discovery
--  **MCP Testing Navigation**: Added MCP Testing link to left sidebar navigation
--  **API Port Configuration**: Updated to use port 8002 for backend communication
+-  **ESLint**: existing warnings remain; CI builds with `CI=false` so they don't fail the build
+-  **MCP-style tools**: in-process tool adapters with dynamic discovery; nothing speaks the MCP wire protocol
+-  **Tools page**: the sidebar's MCP-style Tools link lists the tools and runs them
+-  **API Port Configuration**: the dev server proxies `/api` to the backend on port 8000
 
-**System Status**: Fully functional with React 19.2.3 and MCP integration ready for production use.
+**System Status**: Runs on React 19, as a demo on one laptop; it is not built for production load.
 
 ## Features
 
@@ -25,11 +25,11 @@ A modern React-based web interface for the Multi-Agent-Intelligent-Warehouse, bu
 - **Operations Management** - Task assignment and workforce management
 - **Safety & Compliance** - Incident reporting and policy management
 - **Analytics** - Data visualization and reporting
-- **MCP Testing** - Dynamic tool discovery and execution testing interface
+- **MCP-style Tools** - Dynamic tool discovery and execution testing interface
 
 ## Technology Stack
 
-- **React 19.2.3** - Modern React with hooks (latest stable with security patches)
+- **React 19** - Modern React with hooks
 - **TypeScript** - Type-safe development
 - **Material-UI (MUI)** - Modern component library
 - **React Query** - Data fetching and caching
@@ -42,12 +42,12 @@ A modern React-based web interface for the Multi-Agent-Intelligent-Warehouse, bu
 ### Prerequisites
 
 - Node.js 16+ and npm
-- Backend API running on port 8001
+- Backend API running on port 8000 (`./run.sh` from the repository root)
 
 ### Installation
 
 ```bash
-cd ui/web
+cd src/ui/web
 npm install
 ```
 
@@ -67,14 +67,15 @@ npm run build
 
 ## API Integration
 
-The frontend connects to the Multi-Agent-Intelligent-Warehouse API running on port 8001. Make sure the backend is running before starting the frontend.
+The frontend connects to the Multi-Agent-Intelligent-Warehouse API running on port 8000. Make sure the backend is running before starting the frontend.
 
 ### Environment Variables
 
-Create a `.env` file in the `ui/web` directory:
+Create a `.env` file in the `src/ui/web` directory:
 
 ```env
-REACT_APP_API_URL=http://localhost:8001
+# Optional. Defaults to /api/v1, which the dev server proxies to port 8000.
+REACT_APP_API_URL=/api/v1
 PORT=3001
 ```
 
