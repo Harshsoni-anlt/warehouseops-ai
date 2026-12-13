@@ -174,7 +174,7 @@ const Dashboard: React.FC = () => {
                   <Box key={incident.id} sx={{ mb: 2 }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Typography variant="body1">{incident.description}</Typography>
-                      <Chip label={incident.severity} color="error" size="small" />
+                      <Chip label={incident.severity} color={['high', 'critical'].includes(incident.severity) ? 'error' : incident.severity === 'medium' ? 'warning' : 'info'} size="small" />
                     </Box>
                     <Typography variant="body2" color="text.secondary">
                       Reported by: {incident.reported_by} | {new Date(incident.occurred_at).toLocaleDateString()}

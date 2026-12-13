@@ -7,7 +7,7 @@
 
 ![WarehouseOps AI walkthrough](docs/demo.gif)
 
-*Recorded from the current app on seeded demo data with no model key, so the assistant and document extraction are not shown.*
+*Recorded in December 2026 from the current app on seeded demo data with no model key, so the assistant and document extraction are not shown.*
 
 > Built on an Apache-2.0 multi-agent warehouse reference architecture published
 > by NVIDIA — the kind of reference implementation that exists to be built on.
@@ -77,7 +77,7 @@ Everything below is my work:
 **Infrastructure, swapped behind the existing interfaces**
 - Inference → Groq's hosted API, or a local Ollama server
 - Embeddings → `sentence-transformers` on CPU
-- Vector store → ChromaDB, persisted to disk
+- Vector store → ChromaDB, persisted to disk; retrieval does not query it yet (the hybrid retriever's vector step returns no results)
 - Database → SQLite, including a translation shim for the PostgreSQL idioms the
   original queries used (`$n` placeholders, `NOW()`, `::casts`, `ILIKE`,
   `INTERVAL`, `EXTRACT`, and `STDDEV`/`VARIANCE` registered as SQLite aggregates)
@@ -116,13 +116,13 @@ Enterprise "agentic operations" demos usually assume a GPU cluster, a managed ve
 |---|---|---|
 | Chat LLM | Paid, hosted inference | **Groq**, or **local Ollama** |
 | Embeddings | Hosted embedding API | **sentence-transformers** (local, CPU) |
-| Vector store | Managed vector DB server | **ChromaDB** (local, persistent) |
+| Vector store | Managed vector DB server | **ChromaDB** (local, persistent); retrieval does not query it yet |
 | Relational data | PostgreSQL / TimescaleDB | **SQLite** (single file, auto-seeded) |
 | Forecasting | GPU training cluster | **scikit-learn** on CPU |
 | Orchestration | Same | **LangGraph** planner + MCP-style tool discovery |
-| Guardrails | Same | **NeMo Guardrails** (open source) |
+| Guardrails | Hosted guardrails API or framework | **Pattern rules** check chat messages and answers; the NeMo Guardrails SDK is optional (`USE_NEMO_GUARDRAILS_SDK`, off by default) and currently falls back to them |
 
-Every backend was swapped behind a stable interface, so the multi-agent design, tool routing, guardrails and web console are unchanged — only the infrastructure got cheaper.
+Every backend was swapped behind a stable interface, so the multi-agent design, tool routing and web console are unchanged; only the infrastructure got cheaper.
 
 ## Architecture
 
@@ -132,20 +132,20 @@ Every backend was swapped behind a stable interface, so the multi-agent design, 
                              LangGraph planner
                                      │
                      ┌───────────────┼───────────────┐
-         MCP-style tool discovery + NeMo Guardrails + memory
+         MCP-style tool discovery + pattern-rule guardrails + memory
                                      │
    ┌──────────┬──────────┬──────────┬──────────┬──────────┐
  Inventory  Equipment   Safety   Forecasting  Document   … agents
    │            │          │          │           │
-   └──── SQLite (structured) ──── + ──── ChromaDB (semantic) ────┘
+   └─────────────── SQLite (structured retrieval) ───────────────┘
                                      │
                         Groq / Ollama  ·  local embeddings
 ```
 
 - **Planner** — a LangGraph state machine picks the agent and composes the answer. Routing is rule-based and scored (`src/api/graphs/intent_rules.py`), with the matched terms surfaced in the UI so you can see *why* a question went where it did.
 - **Agents** — inventory, equipment, operations, safety, forecasting and document extraction, each with its own tools and data.
-- **Retrieval** — exact SQL lookups (SQLite) plus semantic search (ChromaDB) over indexed documents.
-- **Guardrails & memory** — programmable input/output rails and conversation memory wrap the whole flow.
+- **Retrieval** — SQL lookups against SQLite. ChromaDB is set up, but retrieval does not query it yet.
+- **Guardrails & memory** — pattern-rule checks on chat messages and answers, plus conversation memory.
 
 ---
 
@@ -279,7 +279,7 @@ those exact traps.
 ```
 src/api/            FastAPI app, routers, agents, services (LLM, guardrails, memory, MCP)
 src/api/graphs/     LangGraph planner + intent routing rules
-src/retrieval/      structured (SQLite) + vector (ChromaDB) retrieval
+src/retrieval/      structured (SQLite) retrieval; the vector (ChromaDB) step is a placeholder
 src/ui/web/         React + TypeScript console
 data/sqlite/        schema, applied on first run
 scripts/setup/      init_local_db.py and helpers

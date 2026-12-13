@@ -29,38 +29,17 @@ const capabilities = [
 // demo is importing your own data — a landing page that still insists there
 // are 16 SKUs after you have loaded 400 of your own undermines the whole point.
 const statCards = [
-  { key: 'inventory', label: 'inventory SKUs',   hint: 'Product catalogue with locations and reorder points', spark: [6, 9, 7, 11, 9, 13, 12] },
-  { key: 'movements', label: 'days of demand',   hint: 'Stock movements with weekday and seasonal patterns',   spark: [4, 7, 6, 10, 8, 12, 15] },
-  { key: 'equipment', label: 'equipment assets', hint: 'Forklifts, AMRs, AGVs, chargers, conveyors',           spark: [8, 8, 10, 9, 11, 10, 12] },
-  { key: 'mcp',       label: 'MCP tools',        hint: 'Discoverable agent actions over Model Context Protocol', spark: [2, 5, 6, 9, 12, 14, 16] },
+  { key: 'inventory', label: 'inventory SKUs',   hint: 'Product catalogue with locations and reorder points' },
+  { key: 'movements', label: 'days of demand',   hint: 'Stock movements with weekday and seasonal patterns' },
+  { key: 'equipment', label: 'equipment assets', hint: 'Forklifts, AMRs, AGVs, chargers, conveyors' },
+  { key: 'mcp',       label: 'MCP tools',        hint: 'Agent actions as MCP-style tools, discovered and called in-process' },
 ];
-
-/** Tiny inline sparkline — signals "this is live data", costs nothing. */
-const Spark: React.FC<{ points: number[] }> = ({ points }) => {
-  const w = 72, h = 22, max = Math.max(...points), min = Math.min(...points);
-  const d = points.map((p, i) => {
-    const x = (i / (points.length - 1)) * w;
-    const y = h - ((p - min) / Math.max(1, max - min)) * (h - 4) - 2;
-    return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
-  }).join(' ');
-  return (
-    <Box component="svg" viewBox={`0 0 ${w} ${h}`} sx={{ width: w, height: h, overflow: 'visible' }} aria-hidden>
-      <path d={`${d} L${w},${h} L0,${h} Z`} fill="url(#sparkFill)" opacity=".18" />
-      <path d={d} fill="none" stroke="#10B981" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      <defs>
-        <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#10B981" /><stop offset="100%" stopColor="#10B981" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-    </Box>
-  );
-};
 
 const flow = [
   ['You ask', 'plain language'],
   ['Planner', 'picks the agents'],
   ['MCP tools', 'safe actions'],
-  ['SQLite + vectors', 'facts & docs'],
+  ['SQLite', 'facts from your rows'],
   ['Answer', 'grounded in data'],
 ];
 
@@ -112,7 +91,7 @@ const Overview: React.FC = () => {
         <Grid container sx={{ position: 'relative' }} alignItems="center">
           <Grid item xs={12} md={7}>
             <Box sx={{ p: { xs: 3, md: 6 } }}>
-              <Chip label="Live demo · runs on free infrastructure" color="primary" size="small" sx={{ mb: 2.5 }} />
+              <Chip label="Demo · runs on free infrastructure" color="primary" size="small" sx={{ mb: 2.5 }} />
               <Typography variant="h1" sx={{ fontSize: { xs: '2rem', md: '3rem' }, mb: 2 }}>
                 Warehouse operations,<br />answered in plain English.
               </Typography>
@@ -161,7 +140,6 @@ const Overview: React.FC = () => {
                   <Typography sx={{ fontSize: '2.25rem', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1, color: 'primary.dark' }} className="tabular">
                     {counts[s.key as string]}
                   </Typography>
-                  <Spark points={s.spark} />
                 </Stack>
                 <Typography variant="subtitle2" sx={{ mt: 0.75, mb: 1, color: 'text.primary' }}>{s.label}</Typography>
                 <Typography variant="body2" sx={{ fontSize: '0.8125rem' }}>{s.hint}</Typography>
@@ -244,7 +222,7 @@ const Overview: React.FC = () => {
               <Typography variant="body2" sx={{ mb: 2 }}>
                 This demo ships with a synthetic snack-distribution warehouse — but it isn’t
                 locked to it. Download a CSV template, fill it from your WMS export, upload,
-                and the agents answer about <em>your</em> operation.
+                and the pages and answers that read inventory, demand or equipment include <em>your</em> rows.
               </Typography>
               <Stack spacing={0.75}>
                 {[
@@ -291,7 +269,7 @@ const Overview: React.FC = () => {
           <Divider sx={{ my: 2.5 }} />
 
           <Stack direction="row" spacing={0.75} sx={{ flexWrap: 'wrap', gap: 0.75 }}>
-            {['Python', 'FastAPI', 'LangGraph', 'Model Context Protocol', 'NeMo Guardrails', 'Groq',
+            {['Python', 'FastAPI', 'LangGraph', 'MCP-style tools', 'Groq',
               'sentence-transformers', 'ChromaDB', 'SQLite', 'scikit-learn', 'React', 'TypeScript'].map(t => (
               <Chip key={t} label={t} size="small" variant="outlined" />
             ))}

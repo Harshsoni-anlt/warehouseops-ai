@@ -10,7 +10,7 @@ const MCPTestPage: React.FC = () => {
           MCP Testing Dashboard
         </Typography>
         <Typography variant="body1" color="text.secondary">
-          Test and explore the Model Context Protocol (MCP) framework integration
+          Test and explore the MCP-style tool adapters the agents call in-process
         </Typography>
       </Box>
       

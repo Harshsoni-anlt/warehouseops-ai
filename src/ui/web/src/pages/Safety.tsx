@@ -75,7 +75,7 @@ const Safety: React.FC = () => {
       width: 120,
       renderCell: (params) => {
         const severity = params.value;
-        const color = severity === 'high' ? 'error' : 
+        const color = ['high', 'critical'].includes(severity) ? 'error' : 
                      severity === 'medium' ? 'warning' : 'info';
         return <Chip label={severity} color={color} size="small" />;
       },
@@ -122,7 +122,7 @@ const Safety: React.FC = () => {
       {policies && (
         <Paper sx={{ p: 2, mb: 3 }}>
           <Typography variant="h6" gutterBottom>
-            Safety Policies
+            Sample safety policies
           </Typography>
           <Grid container spacing={2}>
             {policies.map((policy: any) => (
