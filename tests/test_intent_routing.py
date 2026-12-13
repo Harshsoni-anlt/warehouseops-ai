@@ -18,7 +18,7 @@ CASES = [
     ("Which items are below reorder point?", "inventory"),
     ("Where is SKU-1042 located?", "inventory"),
     ("Show me low stock items", "inventory"),
-    ("How many units of Doritos do we have?", "inventory"),
+    ("How many units of nacho cheese tortilla chips do we have?", "inventory"),
     # equipment (equipment_assets)
     ("Which forklifts are available right now?", "equipment"),
     ("What is the battery level of AMR-02?", "equipment"),

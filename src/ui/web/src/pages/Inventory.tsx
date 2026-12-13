@@ -198,7 +198,7 @@ const InventoryPage: React.FC = () => {
           <Card>
             <CardContent>
               <Typography color="textSecondary" gutterBottom>
-                Brands
+                SKU prefixes
               </Typography>
               <Typography variant="h4">
                 {brands.length - 1}
@@ -229,15 +229,15 @@ const InventoryPage: React.FC = () => {
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
               <FormControl fullWidth>
-                <InputLabel>Brand</InputLabel>
+                <InputLabel>SKU prefix</InputLabel>
                 <Select
                   value={brandFilter}
-                  label="Brand"
+                  label="SKU prefix"
                   onChange={(e) => setBrandFilter(e.target.value)}
                 >
                   {brands.map((brand) => (
                     <MenuItem key={brand} value={brand}>
-                      {brand === 'all' ? 'All Brands' : brand}
+                      {brand === 'all' ? 'All prefixes' : brand}
                     </MenuItem>
                   ))}
                 </Select>
@@ -263,9 +263,9 @@ const InventoryPage: React.FC = () => {
               </Badge>
             } 
           />
-          <Tab label="Lay's" />
-          <Tab label="Doritos" />
-          <Tab label="Cheetos" />
+          <Tab label="LAY SKUs" />
+          <Tab label="DOR SKUs" />
+          <Tab label="CHE SKUs" />
         </Tabs>
       </Box>
 
