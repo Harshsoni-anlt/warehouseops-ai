@@ -106,7 +106,7 @@ Everything below is my work:
 - An Import Data screen so you can load your own CSVs
 - Routing transparency in the chat — which agent answered, and which terms
   triggered it
-- 54 tests where there were none for this layer
+- 55 tests where there were none for this layer
 
 ## Why this exists
 
@@ -255,7 +255,7 @@ These counts can be checked:
 
 | Claim | Command | Reports |
 |---|---|---|
-| 54 tests in all | `pytest --collect-only -q` | a count per test file: 3 + 29 + 8 + 1 + 3 + 1 + 1 + 6 + 2 |
+| 55 tests in all | `pytest --collect-only -q` | a count per test file: 3 + 29 + 8 + 1 + 3 + 1 + 1 + 1 + 6 + 2 |
 | 29 routing regression tests | `pytest --collect-only -q tests/test_intent_routing.py` | `tests/test_intent_routing.py: 29` |
 | 19 MCP-style tools | `pytest tests/test_mcp_tool_count.py -s` | the 19 names, by adapter |
 | A PDF with no text, or with no fields found, is flagged for review, and a PDF with no text says why | `pytest tests/test_scanned_pdf.py` | one test: the function the upload route schedules, run on a PDF with no text (the stored result, the document list and the document agent's status answer must give the reason) and on the synthetic sample invoice with its LLM call failing, with no key |
@@ -297,6 +297,7 @@ Stated plainly, because a demo that hides these isn't worth much:
 - **The MAPE shown is for the four scikit-learn models, not that forecast.** It is hold-out MAPE on the last 20% of each SKU's history, computed by the code the Train button runs. On a fresh install that history is synthetic data from a fixed random seed: seeding again on the same day gives the same numbers; another day can give different ones.
 - **Guardrails are configured but lightly tested.**
 - **The first chat after startup is slow** — the local embedding model loads on first use.
+- **A database made by an earlier version keeps the sample's old inventory rows.** The new rows sit beside them with no stock history, so the Forecasting page lists only the old codes and a forecast for a new one finds no data. Stop the backend, delete `data/warehouse.db` (and its `-wal` and `-shm` files, if present) and start again with `./run.sh` to reseed ([Resetting](docs/TROUBLESHOOTING.md#resetting)).
 
 ## Roadmap
 

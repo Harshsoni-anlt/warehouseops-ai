@@ -69,22 +69,22 @@ def test_query_and_command_roundtrip():
         r = _fresh_retriever()
         await r.initialize()
         rows = await r.execute_query(
-            "SELECT sku, quantity FROM inventory_items WHERE sku = $1", ("LAY001",)
+            "SELECT sku, quantity FROM inventory_items WHERE sku = $1", ("PCH001",)
         )
         one = await r.fetch_one(
             "SELECT status FROM equipment_assets WHERE asset_id = $1", "FL-01"
         )
         await r.execute_command(
             "UPDATE inventory_items SET quantity = $2, updated_at = NOW() WHERE sku = $1",
-            ("LAY001", 42),
+            ("PCH001", 42),
         )
         updated = await r.fetch_one(
-            "SELECT quantity FROM inventory_items WHERE sku = $1", "LAY001"
+            "SELECT quantity FROM inventory_items WHERE sku = $1", "PCH001"
         )
         await r.close()
         return rows, one, updated
 
     rows, one, updated = asyncio.run(run())
-    assert rows and rows[0]["sku"] == "LAY001"
+    assert rows and rows[0]["sku"] == "PCH001"
     assert one["status"] in {"available", "assigned", "maintenance", "charging"}
     assert updated["quantity"] == 42

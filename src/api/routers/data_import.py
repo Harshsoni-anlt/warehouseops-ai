@@ -38,8 +38,8 @@ TEMPLATES: Dict[str, Dict[str, Any]] = {
         "columns": ["asset_id", "type", "model", "zone", "status", "owner_user"],
         "required": ["asset_id", "type"],
         "sample": [
-            ["FL-01", "forklift", "Toyota 8FGU25", "Zone A", "available", ""],
-            ["AMR-01", "amr", "MiR-250", "Zone B", "charging", ""],
+            ["FL-01", "forklift", "Counterbalance Forklift 2.5t", "Zone A", "available", ""],
+            ["AMR-01", "amr", "AMR 250kg", "Zone B", "charging", ""],
         ],
         "description": "Forklifts, robots, chargers and other assets you operate.",
     },

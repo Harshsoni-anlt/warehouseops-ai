@@ -192,10 +192,10 @@ const Overview: React.FC = () => {
               </Stack>
               <Stack spacing={1}>
                 {[
-                  'How many bags of Lay’s Classic do we have and where are they?',
+                  'How many bags of Classic Potato Chips do we have and where are they?',
                   'Which forklifts are in maintenance right now?',
                   'What items are below their reorder point?',
-                  'Forecast demand for DOR001 over the next 30 days.',
+                  'Forecast demand for TCH001 over the next 30 days.',
                 ].map(q => (
                   <Box key={q} onClick={() => navigate('/chat')}
                     sx={{
